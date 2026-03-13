@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartSchool — Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --navy:    #0f172a;
+  --navy2:   #1e293b;
+  --navy3:   #334155;
+  --blue:    #3b82f6;
+  --blue2:   #1d4ed8;
+  --sky:     #38bdf8;
+  --green:   #22c55e;
+  --amber:   #f59e0b;
+  --red:     #ef4444;
+  --purple:  #8b5cf6;
+  --teal:    #14b8a6;
+  --pink:    #ec4899;
+  --slate:   #64748b;
+  --muted:   #94a3b8;
+  --border:  #e2e8f0;
+  --bg:      #f1f5f9;
+  --white:   #ffffff;
+  --card:    #ffffff;
+  --font:    'DM Sans', sans-serif;
+  --mono:    'DM Mono', monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:var(--font);background:var(--bg);color:var(--navy);font-size:14px;line-height:1.5;}
+
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px;}
+
+/* ── LOGIN ── */
+#loginPage{
+  position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#0f172a 0%,#162340 40%,#0f172a 100%);
+  z-index:1000;transition:opacity .4s ease;
+}
+#loginPage.hide{opacity:0;pointer-events:none;}
+.login-rings span{
+  position:absolute;border-radius:50%;border:1px solid rgba(59,130,246,.12);
+  top:50%;left:50%;transform:translate(-50%,-50%);
+}
+.login-box{
+  position:relative;z-index:2;
+  background:rgba(255,255,255,.05);backdrop-filter:blur(24px);
+  border:1px solid rgba(255,255,255,.1);border-radius:20px;
+  padding:44px 38px;width:min(380px,94vw);
+  box-shadow:0 40px 80px rgba(0,0,0,.5);
+  animation:fadeUp .5s ease both;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+.login-logo{text-align:center;margin-bottom:32px;}
+.login-logo .icon{font-size:44px;line-height:1;margin-bottom:10px;}
+.login-logo h1{font-size:26px;font-weight:800;color:#fff;letter-spacing:-.5px;}
+.login-logo p{font-size:13px;color:#475569;margin-top:4px;}
+.login-error{
+  background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.3);
+  color:#fca5a5;padding:9px 13px;border-radius:9px;font-size:13px;margin-bottom:14px;display:none;
+}
+.login-label{font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:5px;}
+.login-input{
+  width:100%;padding:11px 13px;background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.15);border-radius:10px;
+  color:#fff;font-size:14px;font-family:var(--font);outline:none;transition:border .2s;
+}
+.login-input:focus{border-color:rgba(59,130,246,.6);}
+.login-input::placeholder{color:#475569;}
+.login-group{margin-bottom:16px;}
+.login-btn{
+  width:100%;padding:13px;background:var(--blue);border:none;border-radius:10px;
+  color:#fff;font-size:15px;font-weight:700;font-family:var(--font);cursor:pointer;
+  transition:background .2s,transform .1s;margin-top:6px;
+}
+.login-btn:hover{background:var(--blue2);}
+.login-btn:active{transform:scale(.98);}
+.login-hint{text-align:center;color:#475569;font-size:12px;margin-top:16px;}
+
+/* ── LAYOUT ── */
+#app{display:none;min-height:100vh;}
+.sidebar{
+  position:fixed;top:0;left:0;width:230px;height:100vh;
+  background:var(--navy);display:flex;flex-direction:column;z-index:100;overflow-y:auto;
+}
+.sidebar-brand{padding:24px 20px 18px;border-bottom:1px solid rgba(255,255,255,.06);}
+.sidebar-brand .brand-name{font-size:17px;font-weight:800;color:#fff;display:flex;align-items:center;gap:8px;}
+.sidebar-brand .brand-sub{font-size:11px;color:#475569;margin-top:3px;}
+.sidebar-nav{flex:1;padding:10px 0;}
+.nav-section-label{font-size:9px;font-weight:700;color:#334155;text-transform:uppercase;letter-spacing:1.2px;padding:12px 20px 4px;}
+.nav-item{
+  display:flex;align-items:center;gap:10px;padding:11px 20px;
+  color:#64748b;cursor:pointer;font-size:13px;font-weight:500;
+  border:none;background:transparent;width:100%;text-align:left;
+  border-left:3px solid transparent;transition:all .15s;position:relative;
+}
+.nav-item:hover{color:#cbd5e1;background:rgba(255,255,255,.04);}
+.nav-item.active{color:#93c5fd;background:rgba(59,130,246,.14);border-left-color:var(--blue);font-weight:700;}
+.nav-icon{font-size:16px;width:20px;text-align:center;}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:9px;font-weight:800;
+  padding:1px 6px;border-radius:20px;min-width:18px;text-align:center;}
+.sidebar-footer{padding:14px 20px;border-top:1px solid rgba(255,255,255,.06);}
+.signout-btn{
+  width:100%;padding:9px;background:rgba(239,68,68,.1);
+  border:1px solid rgba(239,68,68,.2);border-radius:8px;
+  color:#fca5a5;font-size:12px;font-weight:700;font-family:var(--font);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:6px;transition:background .2s;
+}
+.signout-btn:hover{background:rgba(239,68,68,.2);}
+.main{margin-left:230px;padding:28px 32px;min-height:100vh;}
+
+/* ── PAGE HEADER ── */
+.page-header{margin-bottom:24px;}
+.page-header h1{font-size:22px;font-weight:800;color:var(--navy);letter-spacing:-.3px;}
+.page-header p{color:var(--slate);font-size:13px;margin-top:3px;}
+.page-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;}
+
+/* ── STAT CARDS ── */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:22px;}
+.stat-card{
+  background:var(--card);border-radius:12px;padding:18px 20px;
+  box-shadow:0 2px 10px rgba(0,0,0,.07);
+  border-left:4px solid var(--accent,#3b82f6);position:relative;overflow:hidden;
+}
+.stat-card::after{
+  content:attr(data-icon);position:absolute;right:14px;top:12px;
+  font-size:28px;opacity:.1;line-height:1;
+}
+.stat-label{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+.stat-value{font-size:22px;font-weight:800;color:var(--navy);margin:5px 0 3px;line-height:1;}
+.stat-sub{font-size:11px;color:var(--muted);}
+
+/* ── SEARCH & BUTTONS ── */
+.search-wrap{position:relative;}
+.search-wrap .s-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:14px;pointer-events:none;}
+.search-input{
+  padding:8px 13px 8px 32px;border:1.5px solid var(--border);
+  border-radius:8px;font-size:13px;font-family:var(--font);outline:none;
+  background:#f8fafc;width:220px;transition:border .2s;
+}
+.search-input:focus{border-color:var(--blue);}
+.btn{
+  padding:8px 18px;border:none;border-radius:8px;font-size:13px;
+  font-weight:700;font-family:var(--font);cursor:pointer;transition:all .15s;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.btn:active{transform:scale(.97);}
+.btn-blue  {background:var(--blue);color:#fff;}  .btn-blue:hover  {background:var(--blue2);}
+.btn-green {background:var(--green);color:#fff;} .btn-green:hover {background:#16a34a;}
+.btn-amber {background:var(--amber);color:#fff;} .btn-amber:hover {background:#d97706;}
+.btn-purple{background:var(--purple);color:#fff;}.btn-purple:hover{background:#7c3aed;}
+.btn-dark  {background:var(--navy);color:#fff;}  .btn-dark:hover  {background:var(--navy2);}
+.btn-teal  {background:var(--teal);color:#fff;}  .btn-teal:hover  {background:#0d9488;}
+.btn-pink  {background:var(--pink);color:#fff;}  .btn-pink:hover  {background:#db2777;}
+.btn-ghost {background:#f1f5f9;color:#475569;}   .btn-ghost:hover {background:var(--border);}
+.btn-sm    {padding:4px 11px;font-size:11px;}
+.btn-edit  {background:#dbeafe;color:#1d4ed8;}
+.btn-del   {background:#fee2e2;color:#b91c1c;}
+.btn-view  {background:#f0fdf4;color:#15803d;}
+
+/* ── TABLE ── */
+.table-wrap{overflow-x:auto;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.06);}
+table{width:100%;border-collapse:collapse;background:var(--card);font-size:13px;}
+thead th{
+  padding:11px 14px;text-align:left;background:var(--navy);
+  color:#e2e8f0;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;
+  white-space:nowrap;
+}
+tbody tr{border-bottom:1px solid #f1f5f9;transition:background .1s;}
+tbody tr:hover{background:#f8fafc;}
+tbody tr:nth-child(even){background:#fafafa;}
+tbody tr:nth-child(even):hover{background:#f3f4f6;}
+tbody td{padding:11px 14px;vertical-align:middle;}
+.no-records{text-align:center;padding:40px;color:var(--muted);font-style:italic;}
+
+/* ── BADGES ── */
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;}
+.badge-green  {background:#dcfce7;color:#15803d;}
+.badge-amber  {background:#fef3c7;color:#b45309;}
+.badge-red    {background:#fee2e2;color:#b91c1c;}
+.badge-blue   {background:#dbeafe;color:#1d4ed8;}
+.badge-purple {background:#ede9fe;color:#6d28d9;}
+.badge-teal   {background:#ccfbf1;color:#0f766e;}
+.badge-pink   {background:#fce7f3;color:#be185d;}
+.badge-slate  {background:#f1f5f9;color:#475569;}
+
+/* ── MODAL ── */
+.modal-overlay{
+  position:fixed;inset:0;z-index:500;display:none;
+  align-items:center;justify-content:center;
+  background:rgba(0,0,0,.5);backdrop-filter:blur(5px);
+}
+.modal-overlay.show{display:flex;}
+.modal{
+  background:#fff;border-radius:18px;padding:30px;
+  width:min(560px,95vw);max-height:88vh;overflow-y:auto;
+  box-shadow:0 30px 70px rgba(0,0,0,.25);
+  animation:modalIn .22s ease both;
+}
+.modal-lg{width:min(720px,95vw);}
+@keyframes modalIn{from{opacity:0;transform:scale(.95)translateY(10px);}to{opacity:1;transform:scale(1)translateY(0);}}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;}
+.modal-title{font-size:18px;font-weight:800;color:var(--navy);}
+.modal-close{background:#f1f5f9;border:none;border-radius:8px;width:32px;height:32px;cursor:pointer;font-size:16px;color:#64748b;}
+.modal-close:hover{background:var(--border);}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;}
+.form-grid .full{grid-column:span 2;}
+.field{margin-bottom:14px;}
+.field label{font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:5px;}
+.field input,.field select,.field textarea{
+  width:100%;padding:9px 12px;border:1.5px solid var(--border);
+  border-radius:8px;font-size:13px;font-family:var(--font);outline:none;
+  background:#f8fafc;transition:border .2s;
+}
+.field textarea{resize:vertical;min-height:80px;}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);background:#fff;}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;}
+
+/* ── CHARTS ── */
+.charts-row{display:grid;grid-template-columns:3fr 2fr;gap:18px;margin-bottom:18px;}
+.charts-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-bottom:18px;}
+.charts-row-2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;}
+.chart-card{background:var(--card);border-radius:12px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,.06);}
+.chart-title{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;}
+.chart-wrap{position:relative;}
+
+/* ── SECTIONS ── */
+.section{display:none;}
+.section.active{display:block;animation:fadeIn .2s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── MISC ── */
+.adm-tag{font-family:var(--mono);color:var(--blue);font-weight:600;font-size:12px;}
+.score-val{font-weight:800;font-size:14px;}
+.balance-neg{color:var(--red);font-weight:700;}
+.balance-ok {color:var(--green);font-weight:700;}
+.grade-a{color:#15803d;}.grade-b{color:#1d4ed8;}.grade-c{color:#b45309;}.grade-d{color:#b91c1c;}.grade-e{color:#7c3aed;}
+.row-name{font-weight:700;color:var(--navy);}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:28px;right:28px;z-index:9999;
+  background:var(--navy);color:#fff;padding:12px 20px;border-radius:10px;
+  font-size:13px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.3);
+  display:none;animation:slideUp .25s ease;
+}
+@keyframes slideUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── CONFIRM ── */
+.confirm-overlay{
+  position:fixed;inset:0;z-index:600;display:none;
+  align-items:center;justify-content:center;background:rgba(0,0,0,.5);
+}
+.confirm-overlay.show{display:flex;}
+.confirm-box{
+  background:#fff;border-radius:14px;padding:28px;width:min(340px,92vw);
+  box-shadow:0 20px 50px rgba(0,0,0,.2);text-align:center;
+  animation:modalIn .2s ease both;
+}
+.confirm-box h3{font-size:16px;font-weight:800;margin-bottom:8px;}
+.confirm-box p{color:var(--slate);font-size:13px;margin-bottom:22px;}
+.confirm-btns{display:flex;gap:10px;justify-content:center;}
+
+/* ─────────── NOTIFICATIONS ─────────── */
+.notif-list{display:flex;flex-direction:column;gap:12px;}
+.notif-card{
+  background:var(--card);border-radius:12px;padding:18px 20px;
+  box-shadow:0 2px 8px rgba(0,0,0,.06);border-left:4px solid var(--ncolor,#3b82f6);
+  display:flex;gap:14px;align-items:flex-start;position:relative;
+}
+.notif-card.unread{background:#f0f7ff;}
+.notif-icon{font-size:22px;line-height:1;margin-top:2px;}
+.notif-body{flex:1;}
+.notif-title{font-weight:700;font-size:14px;color:var(--navy);margin-bottom:3px;}
+.notif-msg{font-size:13px;color:var(--slate);margin-bottom:6px;}
+.notif-meta{font-size:11px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap;}
+.notif-meta span{display:flex;align-items:center;gap:4px;}
+.notif-unread-dot{width:8px;height:8px;background:var(--blue);border-radius:50%;position:absolute;top:18px;right:18px;}
+.notif-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
+.filter-chip{
+  padding:5px 14px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;
+  border:1.5px solid var(--border);background:#fff;color:var(--slate);transition:all .15s;
+}
+.filter-chip.active{background:var(--navy);color:#fff;border-color:var(--navy);}
+
+/* ─────────── TIMETABLE ─────────── */
+.timetable-grid{
+  background:var(--card);border-radius:12px;overflow:hidden;
+  box-shadow:0 2px 10px rgba(0,0,0,.06);
+}
+.tt-header{display:grid;grid-template-columns:90px repeat(5,1fr);background:var(--navy);color:#e2e8f0;}
+.tt-header div{padding:12px 8px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;text-align:center;}
+.tt-row{display:grid;grid-template-columns:90px repeat(5,1fr);border-bottom:1px solid #f1f5f9;}
+.tt-row:last-child{border-bottom:none;}
+.tt-row:nth-child(even){background:#fafafa;}
+.tt-time{padding:10px 8px;font-size:11px;font-weight:700;color:var(--slate);text-align:center;background:#f8fafc;border-right:1px solid var(--border);}
+.tt-cell{padding:6px 6px;border-right:1px solid #f1f5f9;min-height:60px;display:flex;align-items:center;justify-content:center;}
+.tt-cell:last-child{border-right:none;}
+.tt-lesson{
+  background:var(--lbg,#dbeafe);color:var(--lcolor,#1d4ed8);
+  border-radius:8px;padding:6px 8px;font-size:11px;font-weight:700;text-align:center;
+  width:100%;line-height:1.4;cursor:pointer;transition:opacity .15s;
+}
+.tt-lesson:hover{opacity:.8;}
+.tt-lesson .ll-sub{font-size:10px;font-weight:400;opacity:.8;margin-top:1px;}
+.tt-break{
+  background:#f1f5f9;color:var(--muted);border-radius:8px;padding:6px 8px;
+  font-size:10px;font-weight:600;text-align:center;width:100%;font-style:italic;
+}
+.tt-class-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
+.tt-tab{
+  padding:6px 16px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;
+  border:1.5px solid var(--border);background:#fff;color:var(--slate);transition:all .15s;
+}
+.tt-tab.active{background:var(--navy);color:#fff;border-color:var(--navy);}
+
+/* ─────────── LIBRARY ─────────── */
+.book-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:16px;}
+.book-card{
+  background:var(--card);border-radius:12px;padding:16px;
+  box-shadow:0 2px 8px rgba(0,0,0,.06);cursor:pointer;transition:transform .15s,box-shadow .15s;
+}
+.book-card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.1);}
+.book-cover{height:80px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:32px;margin-bottom:12px;}
+.book-title{font-weight:700;font-size:13px;color:var(--navy);margin-bottom:3px;line-height:1.3;}
+.book-author{font-size:11px;color:var(--slate);margin-bottom:8px;}
+.book-footer{display:flex;align-items:center;justify-content:space-between;}
+.book-copies{font-size:11px;color:var(--muted);}
+.lib-view-toggle{display:flex;gap:6px;}
+.view-btn{padding:6px 10px;border:1.5px solid var(--border);border-radius:7px;background:#fff;cursor:pointer;font-size:13px;transition:all .15s;}
+.view-btn.active{background:var(--navy);color:#fff;border-color:var(--navy);}
+
+/* ─────────── REPORTS ─────────── */
+.report-section{margin-bottom:28px;}
+.report-section h2{font-size:15px;font-weight:800;color:var(--navy);margin-bottom:14px;padding-bottom:8px;border-bottom:2px solid var(--bg);}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:22px;}
+.kpi-card{
+  background:var(--card);border-radius:12px;padding:20px;
+  box-shadow:0 2px 10px rgba(0,0,0,.06);text-align:center;position:relative;overflow:hidden;
+}
+.kpi-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:var(--kcolor,var(--blue));
+}
+.kpi-value{font-size:28px;font-weight:800;color:var(--navy);line-height:1;}
+.kpi-label{font-size:11px;color:var(--muted);margin-top:4px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;}
+.kpi-change{font-size:12px;margin-top:6px;font-weight:700;}
+.kpi-up{color:var(--green);} .kpi-down{color:var(--red);}
+.report-export-bar{display:flex;gap:8px;justify-content:flex-end;margin-bottom:16px;}
+.top-students-list{display:flex;flex-direction:column;gap:8px;}
+.top-stu-row{
+  background:var(--card);border-radius:10px;padding:12px 16px;
+  display:flex;align-items:center;gap:12px;box-shadow:0 1px 4px rgba(0,0,0,.05);
+}
+.rank-badge{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0;}
+.rank-1{background:#fef3c7;color:#b45309;}
+.rank-2{background:#f1f5f9;color:#475569;}
+.rank-3{background:#fef2e2;color:#c2410c;}
+.rank-other{background:#f8fafc;color:var(--muted);}
+.progress-bar-wrap{flex:1;height:6px;background:#f1f5f9;border-radius:3px;overflow:hidden;}
+.progress-bar-fill{height:100%;border-radius:3px;background:var(--blue);}
+.subject-performance-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.subj-perf-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f1f5f9;}
+.subj-perf-row:last-child{border-bottom:none;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  .sidebar{width:200px;}
+  .main{margin-left:200px;padding:20px 18px;}
+  .charts-row,.charts-row-3,.charts-row-2{grid-template-columns:1fr;}
+  .form-grid{grid-template-columns:1fr;}
+  .form-grid .full{grid-column:span 1;}
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════ LOGIN ════════════════════ -->
+<div id="loginPage">
+  <div class="login-rings">
+    <span style="width:200px;height:200px;"></span>
+    <span style="width:360px;height:360px;"></span>
+    <span style="width:520px;height:520px;"></span>
+    <span style="width:700px;height:700px;"></span>
+  </div>
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="icon">🎓</div>
+      <h1>SmartSchool</h1>
+      <p>Management System</p>
+    </div>
+    <div id="loginError" class="login-error">Invalid username or password.</div>
+    <div class="login-group">
+      <label class="login-label">Username</label>
+      <input id="loginUser" class="login-input" placeholder="admin" autocomplete="off">
+    </div>
+    <div class="login-group">
+      <label class="login-label">Password</label>
+      <input id="loginPass" class="login-input" type="password" placeholder="••••••">
+    </div>
+    <button class="login-btn" onclick="doLogin()">Sign In →</button>
+    <p class="login-hint">Demo: <b style="color:#94a3b8">admin</b> / <b style="color:#94a3b8">1234</b></p>
+  </div>
+</div>
+
+<!-- ════════════════════ APP ════════════════════ -->
+<div id="app">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-name">🎓 SmartSchool</div>
+      <div class="brand-sub">Management System</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Overview</div>
+      <button class="nav-item active" onclick="showSection('dashboard')" data-sec="dashboard"><span class="nav-icon">🏠</span> Dashboard</button>
+      <button class="nav-item" onclick="showSection('notifications')" data-sec="notifications"><span class="nav-icon">🔔</span> Notifications <span class="nav-badge" id="notifBadge">3</span></button>
+      <button class="nav-item" onclick="showSection('reports')" data-sec="reports"><span class="nav-icon">📊</span> Reports & Analytics</button>
+
+      <div class="nav-section-label">Academic</div>
+      <button class="nav-item" onclick="showSection('students')"  data-sec="students"><span class="nav-icon">🎓</span> Students</button>
+      <button class="nav-item" onclick="showSection('teachers')"  data-sec="teachers"><span class="nav-icon">👩‍🏫</span> Teachers</button>
+      <button class="nav-item" onclick="showSection('timetable')" data-sec="timetable"><span class="nav-icon">📅</span> Timetable</button>
+      <button class="nav-item" onclick="showSection('exams')"     data-sec="exams"><span class="nav-icon">📝</span> Exams</button>
+
+      <div class="nav-section-label">Administration</div>
+      <button class="nav-item" onclick="showSection('fees')"      data-sec="fees"><span class="nav-icon">💰</span> Fees</button>
+      <button class="nav-item" onclick="showSection('attendance')" data-sec="attendance"><span class="nav-icon">📋</span> Attendance</button>
+      <button class="nav-item" onclick="showSection('library')"   data-sec="library"><span class="nav-icon">📚</span> Library</button>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="signout-btn" onclick="doLogout()">🚪 Sign Out</button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- ── DASHBOARD ── -->
+    <div id="sec-dashboard" class="section active">
+      <div class="page-header">
+        <h1>Dashboard</h1>
+        <p>Smart School System — Term 1, 2024</p>
+      </div>
+      <div class="stats-grid" id="dashStats"></div>
+      <div class="charts-row">
+        <div class="chart-card">
+          <div class="chart-title">Fees Collection vs Target</div>
+          <div class="chart-wrap"><canvas id="feesChart" height="180"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Fee Status Breakdown</div>
+          <div class="chart-wrap"><canvas id="pieChart" height="180"></canvas></div>
+        </div>
+      </div>
+      <div class="charts-row-2">
+        <div class="chart-card">
+          <div class="chart-title">Weekly Attendance Rate (%)</div>
+          <div class="chart-wrap"><canvas id="attChart" height="160"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Average Score by Subject</div>
+          <div class="chart-wrap"><canvas id="subjChart" height="160"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── STUDENTS ── -->
+    <div id="sec-students" class="section">
+      <div class="page-header"><h1>Students</h1><p id="stuCount">0 records</p></div>
+      <div class="page-actions">
+        <div class="search-wrap"><span class="s-icon">🔍</span><input class="search-input" id="stuSearch" placeholder="Name, ADM, class…" oninput="renderStudents()"></div>
+        <button class="btn btn-blue" onclick="openStuModal()">＋ Add Student</button>
+      </div>
+      <div class="table-wrap" style="margin-top:16px">
+        <table><thead><tr><th>ADM No</th><th>Name</th><th>Class</th><th>Gender</th><th>Parent/Guardian</th><th>Phone</th><th>Actions</th></tr></thead>
+        <tbody id="stuTable"></tbody></table>
+      </div>
+    </div>
+
+    <!-- ── TEACHERS ── -->
+    <div id="sec-teachers" class="section">
+      <div class="page-header"><h1>Teachers</h1><p id="tchCount">0 staff</p></div>
+      <div class="page-actions">
+        <div class="search-wrap"><span class="s-icon">🔍</span><input class="search-input" id="tchSearch" placeholder="Name or subject…" oninput="renderTeachers()"></div>
+        <button class="btn btn-dark" onclick="openTchModal()">＋ Add Teacher</button>
+      </div>
+      <div class="table-wrap" style="margin-top:16px">
+        <table><thead><tr><th>Name</th><th>Subject</th><th>Class</th><th>Phone</th><th>Email</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="tchTable"></tbody></table>
+      </div>
+    </div>
+
+    <!-- ── FEES ── -->
+    <div id="sec-fees" class="section">
+      <div class="page-header"><h1>Fees Management</h1><p id="feeCount">0 records</p></div>
+      <div class="page-actions">
+        <div class="search-wrap"><span class="s-icon">🔍</span><input class="search-input" id="feeSearch" placeholder="Student or status…" oninput="renderFees()"></div>
+        <button class="btn btn-green" onclick="openFeeModal()">＋ Record Payment</button>
+      </div>
+      <div class="stats-grid" id="feeStats" style="margin-top:18px"></div>
+      <div class="table-wrap">
+        <table><thead><tr><th>Student</th><th>Term</th><th>Amount</th><th>Paid</th><th>Balance</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="feeTable"></tbody></table>
+      </div>
+    </div>
+
+    <!-- ── ATTENDANCE ── -->
+    <div id="sec-attendance" class="section">
+      <div class="page-header"><h1>Attendance</h1><p id="attCount">0 records</p></div>
+      <div class="page-actions">
+        <div class="search-wrap"><span class="s-icon">🔍</span><input class="search-input" id="attSearch" placeholder="Student or status…" oninput="renderAttendance()"></div>
+        <button class="btn btn-amber" onclick="openAttModal()">＋ Mark Attendance</button>
+      </div>
+      <div class="stats-grid" id="attStats" style="margin-top:18px"></div>
+      <div class="table-wrap">
+        <table><thead><tr><th>Student</th><th>Class</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="attTable"></tbody></table>
+      </div>
+    </div>
+
+    <!-- ── EXAMS ── -->
+    <div id="sec-exams" class="section">
+      <div class="page-header"><h1>Exam Results</h1><p id="exmCount">0 records</p></div>
+      <div class="page-actions">
+        <div class="search-wrap"><span class="s-icon">🔍</span><input class="search-input" id="exmSearch" placeholder="Student or subject…" oninput="renderExams()"></div>
+        <button class="btn btn-purple" onclick="openExmModal()">＋ Add Result</button>
+      </div>
+      <div class="stats-grid" id="exmStats" style="margin-top:18px"></div>
+      <div class="table-wrap">
+        <table><thead><tr><th>Student</th><th>Class</th><th>Subject</th><th>Score</th><th>Grade</th><th>Term</th><th>Actions</th></tr></thead>
+        <tbody id="exmTable"></tbody></table>
+      </div>
+    </div>
+
+    <!-- ══════════════ NOTIFICATIONS ══════════════ -->
+    <div id="sec-notifications" class="section">
+      <div class="page-header">
+        <h1>Notifications & Announcements</h1>
+        <p id="notifCount">0 notifications</p>
+      </div>
+      <div class="page-actions">
+        <div class="search-wrap"><span class="s-icon">🔍</span><input class="search-input" id="notifSearch" placeholder="Search notifications…" oninput="renderNotifications()"></div>
+        <button class="btn btn-blue" onclick="openNotifModal()">＋ New Announcement</button>
+        <button class="btn btn-ghost" onclick="markAllRead()">✓ Mark All Read</button>
+      </div>
+      <div class="stats-grid" id="notifStats" style="margin-top:18px"></div>
+      <div class="notif-filters" id="notifFilters"></div>
+      <div id="notifList" class="notif-list"></div>
+    </div>
+
+    <!-- ══════════════ TIMETABLE ══════════════ -->
+    <div id="sec-timetable" class="section">
+      <div class="page-header">
+        <h1>Timetable / Schedule</h1>
+        <p>Weekly class timetable — Term 1, 2024</p>
+      </div>
+      <div class="page-actions">
+        <button class="btn btn-teal" onclick="openTtModal()">＋ Add Lesson</button>
+        <button class="btn btn-ghost" onclick="printTimetable()">🖨️ Print</button>
+      </div>
+      <div class="tt-class-tabs" id="ttTabs"></div>
+      <div class="timetable-grid" id="timetableGrid"></div>
+    </div>
+
+    <!-- ══════════════ LIBRARY ══════════════ -->
+    <div id="sec-library" class="section">
+      <div class="page-header">
+        <h1>Library Management</h1>
+        <p id="libCount">0 books</p>
+      </div>
+      <div class="page-actions">
+        <div class="search-wrap"><span class="s-icon">🔍</span><input class="search-input" id="libSearch" placeholder="Title, author, genre…" oninput="renderLibrary()"></div>
+        <select id="libCatFilter" onchange="renderLibrary()" style="padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:var(--font);background:#f8fafc;outline:none;">
+          <option value="">All Categories</option>
+          <option>Fiction</option><option>Non-Fiction</option><option>Science</option>
+          <option>Mathematics</option><option>History</option><option>Reference</option>
+        </select>
+        <div class="lib-view-toggle">
+          <button class="view-btn active" id="gridViewBtn" onclick="setLibView('grid')">⊞</button>
+          <button class="view-btn" id="listViewBtn" onclick="setLibView('list')">☰</button>
+        </div>
+        <button class="btn btn-teal" onclick="openLibModal()">＋ Add Book</button>
+        <button class="btn btn-amber" onclick="openBorrowModal()">📤 Issue Book</button>
+      </div>
+      <div class="stats-grid" id="libStats" style="margin-top:18px"></div>
+      <div id="libContent"></div>
+
+      <!-- Borrowing records -->
+      <div style="margin-top:24px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <h2 style="font-size:15px;font-weight:800;">Borrowing Records</h2>
+          <span id="borrowCount" style="font-size:12px;color:var(--muted);"></span>
+        </div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Book</th><th>Student</th><th>Issued</th><th>Due Date</th><th>Returned</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="borrowTable"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════ REPORTS ══════════════ -->
+    <div id="sec-reports" class="section">
+      <div class="page-header">
+        <h1>Reports & Analytics</h1>
+        <p>Comprehensive school performance overview — Term 1, 2024</p>
+      </div>
+      <div class="report-export-bar">
+        <button class="btn btn-ghost" onclick="toast('📄 Report exported as PDF')">📄 Export PDF</button>
+        <button class="btn btn-ghost" onclick="toast('📊 Data exported as CSV')">📊 Export CSV</button>
+        <button class="btn btn-blue" onclick="toast('🖨️ Sending to printer…')">🖨️ Print Report</button>
+      </div>
+
+      <!-- KPIs -->
+      <div class="report-section">
+        <h2>Key Performance Indicators</h2>
+        <div class="kpi-grid" id="reportKPIs"></div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="report-section">
+        <h2>Academic Performance</h2>
+        <div class="charts-row-2">
+          <div class="chart-card">
+            <div class="chart-title">Grade Distribution</div>
+            <canvas id="rGradeChart" height="200"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">Subject Averages</div>
+            <canvas id="rSubjChart" height="200"></canvas>
+          </div>
+        </div>
+        <div class="charts-row-2">
+          <div class="chart-card">
+            <div class="chart-title">Monthly Attendance Trend</div>
+            <canvas id="rAttChart" height="180"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">Fees Collection Progress</div>
+            <canvas id="rFeeChart" height="180"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top students -->
+      <div class="report-section">
+        <h2>Top Performing Students</h2>
+        <div class="top-students-list" id="topStudentsList"></div>
+      </div>
+
+      <!-- Subject performance table -->
+      <div class="report-section">
+        <h2>Subject Performance Summary</h2>
+        <div class="table-wrap">
+          <table><thead><tr><th>Subject</th><th>Entries</th><th>Average</th><th>Highest</th><th>Lowest</th><th>Pass Rate</th><th>Grade</th></tr></thead>
+          <tbody id="subjectPerfTable"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ════════════════════ MODALS ════════════════════ -->
+
+<!-- STUDENT MODAL -->
+<div class="modal-overlay" id="stuModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title" id="stuModalTitle">Register Student</div><button class="modal-close" onclick="closeModal('stuModal')">✕</button></div>
+    <div class="form-grid">
+      <div class="field full"><label>Full Name *</label><input id="sName" placeholder="e.g. John Mwangi"></div>
+      <div class="field"><label>Admission No *</label><input id="sAdm" placeholder="ADM-XXX"></div>
+      <div class="field"><label>Class</label><select id="sClass"><option value="">Select class</option><option>Form 1A</option><option>Form 1B</option><option>Form 1C</option><option>Form 2A</option><option>Form 2B</option><option>Form 2C</option><option>Form 3A</option><option>Form 3B</option><option>Form 4A</option><option>Form 4B</option></select></div>
+      <div class="field"><label>Gender</label><select id="sGender"><option value="">Select</option><option>Male</option><option>Female</option></select></div>
+      <div class="field"><label>Date of Birth</label><input id="sDob" type="date"></div>
+      <div class="field"><label>Parent / Guardian</label><input id="sParent" placeholder="Full name"></div>
+      <div class="field full"><label>Phone Number</label><input id="sPhone" placeholder="07XXXXXXXX"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('stuModal')">Cancel</button><button class="btn btn-blue" onclick="saveStu()">Save Student</button></div>
+  </div>
+</div>
+
+<!-- TEACHER MODAL -->
+<div class="modal-overlay" id="tchModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Add Teacher</div><button class="modal-close" onclick="closeModal('tchModal')">✕</button></div>
+    <div class="form-grid">
+      <div class="field full"><label>Full Name *</label><input id="tName" placeholder="e.g. Mrs. Sarah Njoroge"></div>
+      <div class="field"><label>Subject *</label><select id="tSubject"><option value="">Select subject</option><option>Mathematics</option><option>English</option><option>Kiswahili</option><option>Biology</option><option>Chemistry</option><option>Physics</option><option>History</option><option>Geography</option><option>CRE</option><option>Business Studies</option></select></div>
+      <div class="field"><label>Assigned Class</label><select id="tClass"><option value="">Select class</option><option>Form 1A</option><option>Form 1B</option><option>Form 2A</option><option>Form 2B</option><option>Form 3A</option><option>Form 3B</option><option>Form 4A</option><option>Form 4B</option></select></div>
+      <div class="field"><label>Phone</label><input id="tPhone" placeholder="07XXXXXXXX"></div>
+      <div class="field"><label>Email</label><input id="tEmail" type="email" placeholder="teacher@school.ke"></div>
+      <div class="field"><label>Status</label><select id="tStatus"><option>Active</option><option>On Leave</option><option>Resigned</option></select></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('tchModal')">Cancel</button><button class="btn btn-dark" onclick="saveTch()">Save Teacher</button></div>
+  </div>
+</div>
+
+<!-- FEE MODAL -->
+<div class="modal-overlay" id="feeModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title" id="feeModalTitle">Record Fee Payment</div><button class="modal-close" onclick="closeModal('feeModal')">✕</button></div>
+    <div class="form-grid">
+      <div class="field full"><label>Student Name *</label><input id="fStudent" placeholder="e.g. John Mwangi"></div>
+      <div class="field"><label>Term</label><select id="fTerm"><option>Term 1</option><option>Term 2</option><option>Term 3</option></select></div>
+      <div class="field"><label>Total Amount (KSh) *</label><input id="fAmount" type="number" placeholder="15000"></div>
+      <div class="field"><label>Amount Paid (KSh)</label><input id="fPaid" type="number" placeholder="0"></div>
+      <div class="field"><label>Payment Date</label><input id="fDate" type="date"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('feeModal')">Cancel</button><button class="btn btn-green" onclick="saveFee()">Save Record</button></div>
+  </div>
+</div>
+
+<!-- ATTENDANCE MODAL -->
+<div class="modal-overlay" id="attModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Mark Attendance</div><button class="modal-close" onclick="closeModal('attModal')">✕</button></div>
+    <div class="form-grid">
+      <div class="field full"><label>Student Name *</label><input id="aStudent" placeholder="e.g. John Mwangi"></div>
+      <div class="field"><label>Class</label><select id="aClass"><option value="">Select class</option><option>Form 1A</option><option>Form 1B</option><option>Form 2A</option><option>Form 2B</option><option>Form 3A</option><option>Form 3B</option><option>Form 4A</option><option>Form 4B</option></select></div>
+      <div class="field"><label>Date *</label><input id="aDate" type="date"></div>
+      <div class="field full"><label>Status</label><select id="aStatus"><option>Present</option><option>Absent</option><option>Late</option></select></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('attModal')">Cancel</button><button class="btn btn-amber" onclick="saveAtt()">Save</button></div>
+  </div>
+</div>
+
+<!-- EXAM MODAL -->
+<div class="modal-overlay" id="exmModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Add Exam Result</div><button class="modal-close" onclick="closeModal('exmModal')">✕</button></div>
+    <div class="form-grid">
+      <div class="field"><label>Student Name *</label><input id="eStudent" placeholder="e.g. John Mwangi"></div>
+      <div class="field"><label>Class</label><select id="eClass"><option value="">Select class</option><option>Form 1A</option><option>Form 1B</option><option>Form 2A</option><option>Form 2B</option><option>Form 3A</option><option>Form 3B</option><option>Form 4A</option><option>Form 4B</option></select></div>
+      <div class="field"><label>Subject *</label><select id="eSubject"><option value="">Select subject</option><option>Mathematics</option><option>English</option><option>Kiswahili</option><option>Biology</option><option>Chemistry</option><option>Physics</option><option>History</option><option>Geography</option><option>CRE</option><option>Business Studies</option></select></div>
+      <div class="field"><label>Score (0–100) *</label><input id="eScore" type="number" min="0" max="100" placeholder="0"></div>
+      <div class="field full"><label>Term</label><select id="eTerm"><option>Term 1</option><option>Term 2</option><option>Term 3</option></select></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('exmModal')">Cancel</button><button class="btn btn-purple" onclick="saveExm()">Save Result</button></div>
+  </div>
+</div>
+
+<!-- NOTIFICATION MODAL -->
+<div class="modal-overlay" id="notifModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title" id="notifModalTitle">New Announcement</div><button class="modal-close" onclick="closeModal('notifModal')">✕</button></div>
+    <div class="form-grid">
+      <div class="field full"><label>Title *</label><input id="nTitle" placeholder="e.g. Parent-Teacher Meeting"></div>
+      <div class="field"><label>Category</label>
+        <select id="nCategory">
+          <option>Announcement</option><option>Event</option><option>Alert</option>
+          <option>Reminder</option><option>Holiday</option><option>Academic</option>
+        </select>
+      </div>
+      <div class="field"><label>Priority</label>
+        <select id="nPriority"><option>Normal</option><option>High</option><option>Urgent</option></select>
+      </div>
+      <div class="field"><label>Target Audience</label>
+        <select id="nAudience"><option>All</option><option>Students</option><option>Teachers</option><option>Parents</option></select>
+      </div>
+      <div class="field"><label>Date</label><input id="nDate" type="date"></div>
+      <div class="field full"><label>Message *</label><textarea id="nMessage" placeholder="Write your announcement here…"></textarea></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('notifModal')">Cancel</button><button class="btn btn-blue" onclick="saveNotif()">Publish</button></div>
+  </div>
+</div>
+
+<!-- TIMETABLE LESSON MODAL -->
+<div class="modal-overlay" id="ttModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title" id="ttModalTitle">Add Lesson</div><button class="modal-close" onclick="closeModal('ttModal')">✕</button></div>
+    <div class="form-grid">
+      <div class="field"><label>Class *</label>
+        <select id="ttClass"><option value="">Select class</option><option>Form 1A</option><option>Form 1B</option><option>Form 2A</option><option>Form 2B</option><option>Form 3A</option><option>Form 3B</option><option>Form 4A</option><option>Form 4B</option></select>
+      </div>
+      <div class="field"><label>Day *</label>
+        <select id="ttDay"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option></select>
+      </div>
+      <div class="field"><label>Time Slot *</label>
+        <select id="ttSlot">
+          <option>7:00 - 8:00</option><option>8:00 - 9:00</option><option>9:00 - 10:00</option>
+          <option>10:30 - 11:30</option><option>11:30 - 12:30</option>
+          <option>1:30 - 2:30</option><option>2:30 - 3:30</option><option>3:30 - 4:30</option>
+        </select>
+      </div>
+      <div class="field"><label>Subject *</label>
+        <select id="ttSubject"><option value="">Select subject</option><option>Mathematics</option><option>English</option><option>Kiswahili</option><option>Biology</option><option>Chemistry</option><option>Physics</option><option>History</option><option>Geography</option><option>CRE</option><option>Business Studies</option></select>
+      </div>
+      <div class="field full"><label>Teacher</label><input id="ttTeacher" placeholder="e.g. Mrs. Sarah Njoroge"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('ttModal')">Cancel</button><button class="btn btn-teal" onclick="saveTtLesson()">Save Lesson</button></div>
+  </div>
+</div>
+
+<!-- LIBRARY BOOK MODAL -->
+<div class="modal-overlay" id="libModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title" id="libModalTitle">Add Book</div><button class="modal-close" onclick="closeModal('libModal')">✕</button></div>
+    <div class="form-grid">
+      <div class="field full"><label>Title *</label><input id="lTitle" placeholder="e.g. Physics for Secondary Schools"></div>
+      <div class="field"><label>Author *</label><input id="lAuthor" placeholder="e.g. David Halliday"></div>
+      <div class="field"><label>ISBN</label><input id="lIsbn" placeholder="978-XXXXXXXXXX"></div>
+      <div class="field"><label>Category</label>
+        <select id="lCategory"><option>Fiction</option><option>Non-Fiction</option><option>Science</option><option>Mathematics</option><option>History</option><option>Reference</option></select>
+      </div>
+      <div class="field"><label>Total Copies</label><input id="lCopies" type="number" placeholder="5" min="1"></div>
+      <div class="field"><label>Shelf Location</label><input id="lShelf" placeholder="e.g. A-12"></div>
+      <div class="field full"><label>Description</label><textarea id="lDesc" placeholder="Brief description of the book…" style="min-height:60px;"></textarea></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('libModal')">Cancel</button><button class="btn btn-teal" onclick="saveBook()">Save Book</button></div>
+  </div>
+</div>
+
+<!-- BORROW MODAL -->
+<div class="modal-overlay" id="borrowModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title" id="borrowModalTitle">Issue Book</div><button class="modal-close" onclick="closeModal('borrowModal')">✕</button></div>
+    <div class="form-grid">
+      <div class="field full"><label>Book Title *</label>
+        <select id="bBook"><option value="">Select book</option></select>
+      </div>
+      <div class="field full"><label>Student Name *</label><input id="bStudent" placeholder="e.g. John Mwangi"></div>
+      <div class="field"><label>Issue Date *</label><input id="bIssued" type="date"></div>
+      <div class="field"><label>Due Date *</label><input id="bDue" type="date"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('borrowModal')">Cancel</button><button class="btn btn-amber" onclick="saveBorrow()">Issue Book</button></div>
+  </div>
+</div>
+
+<!-- CONFIRM DIALOG -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <h3>⚠️ Confirm Delete</h3>
+    <p>This record will be permanently removed. Continue?</p>
+    <div class="confirm-btns">
+      <button class="btn btn-ghost" onclick="confirmCancel()">Cancel</button>
+      <button class="btn" style="background:var(--red);color:#fff" onclick="confirmOk()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════════════════════════════════
+// DATA STORE
+// ════════════════════════════════════════════════
+let DB = {
+  students: [
+    {id:1,name:"John Mwangi",  class:"Form 3A",adm:"ADM-001",gender:"Male",  dob:"2008-03-14",parent:"Peter Mwangi",  phone:"0712345678"},
+    {id:2,name:"Aisha Hassan", class:"Form 2B",adm:"ADM-002",gender:"Female",dob:"2009-07-22",parent:"Omar Hassan",   phone:"0723456789"},
+    {id:3,name:"Brian Otieno", class:"Form 4A",adm:"ADM-003",gender:"Male",  dob:"2007-01-05",parent:"Grace Otieno",  phone:"0734567890"},
+    {id:4,name:"Faith Wanjiru",class:"Form 1C",adm:"ADM-004",gender:"Female",dob:"2010-11-30",parent:"James Wanjiru", phone:"0745678901"},
+    {id:5,name:"Kevin Kamau",  class:"Form 3A",adm:"ADM-005",gender:"Male",  dob:"2008-05-18",parent:"Lucy Kamau",    phone:"0756789012"},
+    {id:6,name:"Mercy Ndungu", class:"Form 2A",adm:"ADM-006",gender:"Female",dob:"2009-09-03",parent:"David Ndungu",  phone:"0767890123"},
+  ],
+  teachers: [
+    {id:1,name:"Mrs. Sarah Njoroge",subject:"Mathematics",class:"Form 3A",phone:"0701234567",email:"snjoroge@school.ke",status:"Active"},
+    {id:2,name:"Mr. Ali Odhiambo",  subject:"English",    class:"Form 2B",phone:"0702345678",email:"aodhiambo@school.ke",status:"Active"},
+    {id:3,name:"Ms. Grace Mutua",   subject:"Chemistry",  class:"Form 4A",phone:"0703456789",email:"gmutua@school.ke",  status:"Active"},
+    {id:4,name:"Mr. David Kariuki", subject:"History",    class:"Form 1C",phone:"0704567890",email:"dkariuki@school.ke",status:"On Leave"},
+    {id:5,name:"Mrs. Purity Kamau", subject:"Biology",    class:"Form 2A",phone:"0705678901",email:"pkamau@school.ke",  status:"Active"},
+  ],
+  fees: [
+    {id:1,student:"John Mwangi",  term:"Term 1",amount:15000,paid:15000,date:"2024-01-15",status:"Paid"},
+    {id:2,student:"Aisha Hassan", term:"Term 1",amount:15000,paid:8000, date:"2024-01-18",status:"Partial"},
+    {id:3,student:"Brian Otieno", term:"Term 1",amount:15000,paid:0,    date:"—",         status:"Pending"},
+    {id:4,student:"Faith Wanjiru",term:"Term 1",amount:15000,paid:15000,date:"2024-01-10",status:"Paid"},
+    {id:5,student:"Kevin Kamau",  term:"Term 1",amount:15000,paid:12000,date:"2024-01-20",status:"Partial"},
+    {id:6,student:"Mercy Ndungu", term:"Term 1",amount:15000,paid:15000,date:"2024-01-08",status:"Paid"},
+  ],
+  attendance: [
+    {id:1,student:"John Mwangi",  class:"Form 3A",date:"2024-03-13",status:"Present"},
+    {id:2,student:"Aisha Hassan", class:"Form 2B",date:"2024-03-13",status:"Absent"},
+    {id:3,student:"Brian Otieno", class:"Form 4A",date:"2024-03-13",status:"Present"},
+    {id:4,student:"Faith Wanjiru",class:"Form 1C",date:"2024-03-13",status:"Late"},
+    {id:5,student:"Kevin Kamau",  class:"Form 3A",date:"2024-03-13",status:"Present"},
+    {id:6,student:"Mercy Ndungu", class:"Form 2A",date:"2024-03-13",status:"Present"},
+  ],
+  exams: [
+    {id:1,student:"John Mwangi",  class:"Form 3A",subject:"Mathematics",score:78,grade:"B",term:"Term 1"},
+    {id:2,student:"Aisha Hassan", class:"Form 2B",subject:"English",    score:85,grade:"A",term:"Term 1"},
+    {id:3,student:"Brian Otieno", class:"Form 4A",subject:"Chemistry",  score:62,grade:"C",term:"Term 1"},
+    {id:4,student:"Faith Wanjiru",class:"Form 1C",subject:"Biology",    score:91,grade:"A",term:"Term 1"},
+    {id:5,student:"Kevin Kamau",  class:"Form 3A",subject:"History",    score:55,grade:"D",term:"Term 1"},
+    {id:6,student:"Mercy Ndungu", class:"Form 2A",subject:"Physics",    score:74,grade:"B",term:"Term 1"},
+    {id:7,student:"John Mwangi",  class:"Form 3A",subject:"English",    score:82,grade:"A",term:"Term 1"},
+    {id:8,student:"Aisha Hassan", class:"Form 2B",subject:"Mathematics",score:71,grade:"B",term:"Term 1"},
+    {id:9,student:"Faith Wanjiru",class:"Form 1C",subject:"Mathematics",score:88,grade:"A",term:"Term 1"},
+    {id:10,student:"Brian Otieno",class:"Form 4A",subject:"Physics",    score:59,grade:"C",term:"Term 1"},
+  ],
+
+  // ─── NEW ───
+  notifications: [
+    {id:1,title:"Parent-Teacher Meeting",message:"All parents are invited to attend the Term 1 Parent-Teacher meeting scheduled for 20th March 2024. Please confirm attendance with the class teacher.",category:"Event",priority:"High",audience:"Parents",date:"2024-03-10",read:false},
+    {id:2,title:"Mock Exams Start Next Week",message:"Form 4 mock exams commence on 18th March 2024. Students should revise all topics covered this term. Timetables available at the secretary's office.",category:"Academic",priority:"Urgent",audience:"Students",date:"2024-03-12",read:false},
+    {id:3,title:"School Fees Deadline",message:"Final deadline for Term 1 fee payment is 25th March 2024. Students with outstanding balances must clear or provide a payment plan.",category:"Reminder",priority:"High",audience:"Parents",date:"2024-03-08",read:false},
+    {id:4,title:"Sports Day — 30th March",message:"Annual Sports Day will be held on 30th March 2024. All students are expected to participate. House captains to submit team lists by 22nd March.",category:"Event",priority:"Normal",audience:"All",date:"2024-03-05",read:true},
+    {id:5,title:"Library Hours Extended",message:"The school library will now remain open until 6:00 PM on weekdays to allow more students access to study facilities.",category:"Announcement",priority:"Normal",audience:"All",date:"2024-03-01",read:true},
+    {id:6,title:"COVID-19 Health Reminder",message:"Students showing flu-like symptoms should report to the school nurse before attending classes. Maintain hand hygiene at all times.",category:"Alert",priority:"Normal",audience:"All",date:"2024-02-28",read:true},
+    {id:7,title:"Term 1 Holiday Notice",message:"Term 1 ends on 5th April 2024. Term 2 begins on 29th April 2024. Students should report by 8:00 AM on reopening day.",category:"Holiday",priority:"Normal",audience:"All",date:"2024-02-20",read:true},
+  ],
+
+  timetable: [
+    // Form 3A
+    {id:1,class:"Form 3A",day:"Monday",   slot:"7:00 - 8:00", subject:"Mathematics",teacher:"Mrs. Sarah Njoroge"},
+    {id:2,class:"Form 3A",day:"Monday",   slot:"8:00 - 9:00", subject:"English",    teacher:"Mr. Ali Odhiambo"},
+    {id:3,class:"Form 3A",day:"Monday",   slot:"9:00 - 10:00",subject:"Physics",    teacher:"Ms. Grace Mutua"},
+    {id:4,class:"Form 3A",day:"Monday",   slot:"10:30 - 11:30",subject:"History",   teacher:"Mr. David Kariuki"},
+    {id:5,class:"Form 3A",day:"Tuesday",  slot:"7:00 - 8:00", subject:"Biology",    teacher:"Mrs. Purity Kamau"},
+    {id:6,class:"Form 3A",day:"Tuesday",  slot:"8:00 - 9:00", subject:"Mathematics",teacher:"Mrs. Sarah Njoroge"},
+    {id:7,class:"Form 3A",day:"Tuesday",  slot:"9:00 - 10:00",subject:"Kiswahili",  teacher:""},
+    {id:8,class:"Form 3A",day:"Wednesday",slot:"7:00 - 8:00", subject:"Chemistry",  teacher:"Ms. Grace Mutua"},
+    {id:9,class:"Form 3A",day:"Wednesday",slot:"8:00 - 9:00", subject:"English",    teacher:"Mr. Ali Odhiambo"},
+    {id:10,class:"Form 3A",day:"Thursday",slot:"7:00 - 8:00", subject:"Mathematics",teacher:"Mrs. Sarah Njoroge"},
+    {id:11,class:"Form 3A",day:"Thursday",slot:"10:30 - 11:30",subject:"Geography", teacher:""},
+    {id:12,class:"Form 3A",day:"Friday",  slot:"7:00 - 8:00", subject:"CRE",        teacher:""},
+    {id:13,class:"Form 3A",day:"Friday",  slot:"8:00 - 9:00", subject:"Biology",    teacher:"Mrs. Purity Kamau"},
+    // Form 4A
+    {id:14,class:"Form 4A",day:"Monday",  slot:"7:00 - 8:00", subject:"Chemistry",  teacher:"Ms. Grace Mutua"},
+    {id:15,class:"Form 4A",day:"Monday",  slot:"8:00 - 9:00", subject:"Mathematics",teacher:"Mrs. Sarah Njoroge"},
+    {id:16,class:"Form 4A",day:"Tuesday", slot:"7:00 - 8:00", subject:"English",    teacher:"Mr. Ali Odhiambo"},
+    {id:17,class:"Form 4A",day:"Wednesday",slot:"8:00 - 9:00",subject:"Physics",    teacher:""},
+    {id:18,class:"Form 4A",day:"Thursday",slot:"7:00 - 8:00", subject:"History",    teacher:"Mr. David Kariuki"},
+    {id:19,class:"Form 4A",day:"Friday",  slot:"9:00 - 10:00",subject:"Biology",    teacher:"Mrs. Purity Kamau"},
+  ],
+
+  books: [
+    {id:1,title:"Advanced Mathematics Form 3&4",author:"KIE",isbn:"978-9966-25-201-1",category:"Mathematics",copies:8,available:5,shelf:"B-02",desc:"Comprehensive math textbook for senior secondary."},
+    {id:2,title:"English Grammar in Use",author:"Raymond Murphy",isbn:"978-0-521-53762-9",category:"Reference",copies:6,available:3,shelf:"A-05",desc:"Essential grammar reference for secondary students."},
+    {id:3,title:"Things Fall Apart",author:"Chinua Achebe",isbn:"978-0-385-47454-2",category:"Fiction",copies:10,available:8,shelf:"C-01",desc:"A classic novel set in pre-colonial Nigeria."},
+    {id:4,title:"Kenya History & Government",author:"KIE",isbn:"978-9966-25-100-7",category:"History",copies:12,available:10,shelf:"D-03",desc:"Official Kenya secondary history curriculum."},
+    {id:5,title:"Biology for Secondary Schools",author:"Slade & Walton",isbn:"978-0-582-60277-4",category:"Science",copies:9,available:4,shelf:"E-01",desc:"Comprehensive biology for O-level."},
+    {id:6,title:"A Grain of Wheat",author:"Ngũgĩ wa Thiong'o",isbn:"978-0-14-118699-0",category:"Fiction",copies:7,available:7,shelf:"C-03",desc:"Kenyan literary classic on independence."},
+    {id:7,title:"Chemistry: A Modern Course",author:"Bajah et al.",isbn:"978-0-582-64436-1",category:"Science",copies:8,available:6,shelf:"E-04",desc:"Secondary chemistry for East Africa."},
+    {id:8,title:"Oxford Concise Dictionary",author:"Oxford University Press",isbn:"978-0-19-861421-8",category:"Reference",copies:4,available:2,shelf:"A-01",desc:"Comprehensive English dictionary."},
+  ],
+
+  borrows: [
+    {id:1,book:"Things Fall Apart",student:"John Mwangi",  issued:"2024-03-01",due:"2024-03-15",returned:"",status:"Overdue"},
+    {id:2,book:"Biology for Secondary Schools",student:"Faith Wanjiru",issued:"2024-03-05",due:"2024-03-19",returned:"",status:"Active"},
+    {id:3,book:"Oxford Concise Dictionary",student:"Aisha Hassan",issued:"2024-02-20",due:"2024-03-05",returned:"2024-03-04",status:"Returned"},
+    {id:4,book:"Advanced Mathematics Form 3&4",student:"Kevin Kamau",issued:"2024-03-08",due:"2024-03-22",returned:"",status:"Active"},
+    {id:5,book:"English Grammar in Use",student:"Mercy Ndungu",issued:"2024-02-15",due:"2024-03-01",returned:"2024-02-28",status:"Returned"},
+  ],
+};
+
+let editId = {stu:null,tch:null,fee:null,att:null,exm:null,notif:null,lib:null,borrow:null};
+let confirmCallback = null;
+let charts = {};
+let libView = 'grid';
+let activeTtClass = 'Form 3A';
+let activeNotifFilter = 'All';
+
+// ════════════════════════════════════════════════
+// UTILITIES
+// ════════════════════════════════════════════════
+const fmt = n => `KSh ${Number(n||0).toLocaleString()}`;
+const uid = () => Date.now() + Math.floor(Math.random()*9999);
+const q   = id => document.getElementById(id);
+
+const SUBJ_COLORS = {
+  Mathematics:'#3b82f6',English:'#8b5cf6',Kiswahili:'#14b8a6',
+  Biology:'#22c55e',Chemistry:'#f59e0b',Physics:'#ef4444',
+  History:'#ec4899',Geography:'#06b6d4',CRE:'#a78bfa','Business Studies':'#fb923c'
+};
+const SUBJ_BG = {
+  Mathematics:'#dbeafe',English:'#ede9fe',Kiswahili:'#ccfbf1',
+  Biology:'#dcfce7',Chemistry:'#fef3c7',Physics:'#fee2e2',
+  History:'#fce7f3',Geography:'#cffafe',CRE:'#f5f3ff','Business Studies':'#ffedd5'
+};
+const CAT_ICONS = {Announcement:'📢',Event:'🗓️',Alert:'⚠️',Reminder:'⏰',Holiday:'🏖️',Academic:'📚'};
+const CAT_COLORS = {Announcement:'#3b82f6',Event:'#8b5cf6',Alert:'#ef4444',Reminder:'#f59e0b',Holiday:'#22c55e',Academic:'#14b8a6'};
+const PRIORITY_BADGE = {Normal:'badge-slate',High:'badge-amber',Urgent:'badge-red'};
+
+function badge(status){
+  const m={Paid:"green",Partial:"amber",Pending:"red",Present:"green",Absent:"red",Late:"amber",
+    Active:"green","On Leave":"amber",Resigned:"red",Overdue:"red",Returned:"green"};
+  return `<span class="badge badge-${m[status]||'blue'}">${status}</span>`;
+}
+function gradeClass(g){return{A:'grade-a',B:'grade-b',C:'grade-c',D:'grade-d',E:'grade-e'}[g]||'';}
+function getGrade(s){return s>=80?'A':s>=65?'B':s>=50?'C':s>=40?'D':'E';}
+
+function toast(msg,dur=2400){
+  const t=q('toast');t.textContent=msg;t.style.display='block';
+  clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',dur);
+}
+function openModal(id){q(id).classList.add('show');}
+function closeModal(id){q(id).classList.remove('show');}
+function confirmDelete(cb){confirmCallback=cb;q('confirmOverlay').classList.add('show');}
+function confirmOk(){q('confirmOverlay').classList.remove('show');if(confirmCallback)confirmCallback();confirmCallback=null;}
+function confirmCancel(){q('confirmOverlay').classList.remove('show');confirmCallback=null;}
+
+// ════════════════════════════════════════════════
+// AUTH
+// ════════════════════════════════════════════════
+function doLogin(){
+  const u=q('loginUser').value.trim(),p=q('loginPass').value;
+  if(u==='admin'&&p==='1234'){
+    q('loginPage').classList.add('hide');
+    setTimeout(()=>{q('loginPage').style.display='none';q('app').style.display='block';initApp();},400);
+  } else {
+    q('loginError').style.display='block';q('loginPass').value='';
+  }
+}
+q('loginPass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+q('loginUser').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+function doLogout(){
+  q('app').style.display='none';q('loginPage').style.display='flex';q('loginPage').classList.remove('hide');
+  q('loginUser').value='';q('loginPass').value='';q('loginError').style.display='none';
+}
+
+// ════════════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════════════
+function showSection(sec){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  q('sec-'+sec).classList.add('active');
+  document.querySelector(`.nav-item[data-sec="${sec}"]`).classList.add('active');
+  const map={dashboard:refreshDashboard,students:renderStudents,teachers:renderTeachers,
+    fees:renderFees,attendance:renderAttendance,exams:renderExams,
+    notifications:renderNotifications,timetable:renderTimetable,
+    library:renderLibrary,reports:renderReports};
+  if(map[sec]) map[sec]();
+}
+
+// ════════════════════════════════════════════════
+// DASHBOARD
+// ════════════════════════════════════════════════
+function initApp(){ showSection('dashboard'); }
+
+function refreshDashboard(){
+  const {students,teachers,fees,attendance,notifications,books,borrows}=DB;
+  const collected=fees.reduce((s,f)=>s+f.paid,0);
+  const pending  =fees.reduce((s,f)=>s+(f.amount-f.paid),0);
+  const present  =attendance.filter(a=>a.status==='Present').length;
+  const rate=attendance.length?Math.round(present/attendance.length*100):0;
+  const unread=notifications.filter(n=>!n.read).length;
+  const overdueBooks=borrows.filter(b=>b.status==='Overdue').length;
+
+  q('dashStats').innerHTML=`
+    ${statCard('Total Students',students.length+515,'🎓','#3b82f6','+5 this term')}
+    ${statCard('Teachers',teachers.length+28,'👩‍🏫','#8b5cf6','')}
+    ${statCard('Fees Collected',fmt(collected),'💰','#22c55e','Term 1')}
+    ${statCard('Pending Fees',fmt(pending),'⚠️','#ef4444','Needs attention')}
+    ${statCard('Attendance Rate',rate+'%','📋','#f59e0b',present+'/'+attendance.length+' today')}
+    ${statCard('Unread Notifications',unread,'🔔','#3b82f6','')}
+    ${statCard('Books in Library',books.length,'📚','#14b8a6',overdueBooks+' overdue')}
+  `;
+
+  drawFeesChart(fees);
+  drawPieChart(fees);
+  drawAttChart();
+  drawSubjChart();
+}
+
+function statCard(label,value,icon,accent,sub){
+  return `<div class="stat-card" style="--accent:${accent}" data-icon="${icon}">
+    <div class="stat-label">${label}</div>
+    <div class="stat-value">${value}</div>
+    ${sub?`<div class="stat-sub">${sub}</div>`:''}
+  </div>`;
+}
+
+function drawFeesChart(fees){
+  const ctx=q('feesChart');if(charts.fees)charts.fees.destroy();
+  charts.fees=new Chart(ctx,{type:'bar',data:{labels:["T1 '23","T2 '23","T3 '23","T1 '24"],datasets:[
+    {label:'Target',data:[400000,400000,400000,420000],backgroundColor:'#e2e8f0',borderRadius:4},
+    {label:'Collected',data:[320000,370000,290000,350000],backgroundColor:'#3b82f6',borderRadius:4}
+  ]},options:{responsive:true,plugins:{legend:{display:true,labels:{font:{size:11}}}},scales:{x:{ticks:{font:{size:11}}},y:{ticks:{font:{size:11},callback:v=>v/1000+'K'}}}}});
+}
+function drawPieChart(fees){
+  const ctx=q('pieChart');if(charts.pie)charts.pie.destroy();
+  const paid=fees.filter(f=>f.status==='Paid').length;
+  const partial=fees.filter(f=>f.status==='Partial').length;
+  const pend=fees.filter(f=>f.status==='Pending').length;
+  charts.pie=new Chart(ctx,{type:'doughnut',data:{labels:['Paid','Partial','Pending'],datasets:[{data:[paid,partial,pend],backgroundColor:['#22c55e','#f59e0b','#ef4444'],borderWidth:0,hoverOffset:4}]},options:{responsive:true,cutout:'60%',plugins:{legend:{position:'bottom',labels:{font:{size:11},padding:12}}}}});
+}
+function drawAttChart(){
+  const ctx=q('attChart');if(charts.att)charts.att.destroy();
+  charts.att=new Chart(ctx,{type:'line',data:{labels:['Mon','Tue','Wed','Thu','Fri'],datasets:[{label:'Attendance %',data:[92,88,95,91,84],borderColor:'#22c55e',backgroundColor:'rgba(34,197,94,.1)',borderWidth:3,pointRadius:5,pointBackgroundColor:'#22c55e',fill:true,tension:.4}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{min:70,max:100,ticks:{font:{size:11},callback:v=>v+'%'}},x:{ticks:{font:{size:11}}}}}});
+}
+function drawSubjChart(){
+  const ctx=q('subjChart');if(charts.subj)charts.subj.destroy();
+  const subjects=[...new Set(DB.exams.map(e=>e.subject))];
+  const avgs=subjects.map(s=>{const es=DB.exams.filter(e=>e.subject===s);return Math.round(es.reduce((a,e)=>a+e.score,0)/es.length);});
+  charts.subj=new Chart(ctx,{type:'bar',data:{labels:subjects,datasets:[{label:'Avg Score',data:avgs,backgroundColor:subjects.map(s=>SUBJ_COLORS[s]||'#64748b'),borderRadius:4}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{min:0,max:100,ticks:{font:{size:11}}},x:{ticks:{font:{size:10}}}}}});
+}
+
+// ════════════════════════════════════════════════
+// STUDENTS
+// ════════════════════════════════════════════════
+function renderStudents(){
+  const q2=(q('stuSearch').value||'').toLowerCase();
+  const rows=DB.students.filter(s=>[s.name,s.adm,s.class].some(v=>v.toLowerCase().includes(q2)));
+  q('stuCount').textContent=rows.length+' records';
+  q('stuTable').innerHTML=rows.length?rows.map(s=>`<tr>
+    <td><span class="adm-tag">${s.adm}</span></td>
+    <td><span class="row-name">${s.name}</span></td>
+    <td>${s.class}</td><td>${s.gender||'—'}</td><td>${s.parent||'—'}</td><td>${s.phone||'—'}</td>
+    <td><button class="btn btn-sm btn-edit" onclick="editStu(${s.id})">Edit</button>
+    <button class="btn btn-sm btn-del" onclick="delStu(${s.id})" style="margin-left:4px">Del</button></td>
+  </tr>`).join(''):`<tr><td colspan="7" class="no-records">No records found</td></tr>`;
+}
+function openStuModal(){editId.stu=null;q('stuModalTitle').textContent='Register Student';clearStuForm();openModal('stuModal');}
+function clearStuForm(){['sName','sAdm','sClass','sGender','sDob','sParent','sPhone'].forEach(id=>q(id).value='');}
+function editStu(id){
+  const s=DB.students.find(x=>x.id===id);if(!s)return;editId.stu=id;
+  q('stuModalTitle').textContent='Edit Student';
+  q('sName').value=s.name;q('sAdm').value=s.adm;q('sClass').value=s.class;
+  q('sGender').value=s.gender;q('sDob').value=s.dob;q('sParent').value=s.parent;q('sPhone').value=s.phone;
+  openModal('stuModal');
+}
+function saveStu(){
+  const name=q('sName').value.trim(),adm=q('sAdm').value.trim();
+  if(!name||!adm){toast('⚠️ Name and ADM No are required');return;}
+  const obj={name,adm,class:q('sClass').value,gender:q('sGender').value,dob:q('sDob').value,parent:q('sParent').value,phone:q('sPhone').value};
+  if(editId.stu){const i=DB.students.findIndex(s=>s.id===editId.stu);DB.students[i]={...DB.students[i],...obj};toast('✅ Student updated');}
+  else{DB.students.push({id:uid(),...obj});toast('✅ Student registered');}
+  closeModal('stuModal');renderStudents();
+}
+function delStu(id){confirmDelete(()=>{DB.students=DB.students.filter(s=>s.id!==id);renderStudents();toast('🗑️ Student deleted');});}
+
+// ════════════════════════════════════════════════
+// TEACHERS
+// ════════════════════════════════════════════════
+function renderTeachers(){
+  const q2=(q('tchSearch').value||'').toLowerCase();
+  const rows=DB.teachers.filter(t=>[t.name,t.subject].some(v=>v.toLowerCase().includes(q2)));
+  q('tchCount').textContent=rows.length+' staff';
+  q('tchTable').innerHTML=rows.length?rows.map(t=>`<tr>
+    <td><span class="row-name">${t.name}</span></td>
+    <td>${t.subject}</td><td>${t.class||'—'}</td><td>${t.phone||'—'}</td><td>${t.email||'—'}</td>
+    <td>${badge(t.status)}</td>
+    <td><button class="btn btn-sm btn-edit" onclick="editTch(${t.id})">Edit</button>
+    <button class="btn btn-sm btn-del" onclick="delTch(${t.id})" style="margin-left:4px">Del</button></td>
+  </tr>`).join(''):`<tr><td colspan="7" class="no-records">No records found</td></tr>`;
+}
+function openTchModal(){editId.tch=null;clearTchForm();openModal('tchModal');}
+function clearTchForm(){['tName','tSubject','tClass','tPhone','tEmail'].forEach(id=>q(id).value='');q('tStatus').value='Active';}
+function editTch(id){
+  const t=DB.teachers.find(x=>x.id===id);if(!t)return;editId.tch=id;
+  q('tName').value=t.name;q('tSubject').value=t.subject;q('tClass').value=t.class;
+  q('tPhone').value=t.phone;q('tEmail').value=t.email;q('tStatus').value=t.status;
+  openModal('tchModal');
+}
+function saveTch(){
+  const name=q('tName').value.trim(),subject=q('tSubject').value;
+  if(!name||!subject){toast('⚠️ Name and Subject are required');return;}
+  const obj={name,subject,class:q('tClass').value,phone:q('tPhone').value,email:q('tEmail').value,status:q('tStatus').value};
+  if(editId.tch){const i=DB.teachers.findIndex(t=>t.id===editId.tch);DB.teachers[i]={...DB.teachers[i],...obj};toast('✅ Teacher updated');}
+  else{DB.teachers.push({id:uid(),...obj});toast('✅ Teacher added');}
+  closeModal('tchModal');renderTeachers();
+}
+function delTch(id){confirmDelete(()=>{DB.teachers=DB.teachers.filter(t=>t.id!==id);renderTeachers();toast('🗑️ Teacher deleted');});}
+
+// ════════════════════════════════════════════════
+// FEES
+// ════════════════════════════════════════════════
+function renderFees(){
+  const q2=(q('feeSearch').value||'').toLowerCase();
+  const rows=DB.fees.filter(f=>[f.student,f.status].some(v=>v.toLowerCase().includes(q2)));
+  const total=DB.fees.reduce((s,f)=>s+f.amount,0);
+  const coll=DB.fees.reduce((s,f)=>s+f.paid,0);
+  q('feeCount').textContent=rows.length+' records';
+  q('feeStats').innerHTML=`${statCard('Expected',fmt(total),'📊','#3b82f6','')}${statCard('Collected',fmt(coll),'✅','#22c55e','')}${statCard('Outstanding',fmt(total-coll),'❗','#ef4444','')}`;
+  q('feeTable').innerHTML=rows.length?rows.map(r=>`<tr>
+    <td><span class="row-name">${r.student}</span></td><td>${r.term}</td>
+    <td>${fmt(r.amount)}</td><td>${fmt(r.paid)}</td>
+    <td><span class="${r.amount-r.paid>0?'balance-neg':'balance-ok'}">${fmt(r.amount-r.paid)}</span></td>
+    <td>${r.date}</td><td>${badge(r.status)}</td>
+    <td><button class="btn btn-sm btn-edit" onclick="editFee(${r.id})">Edit</button>
+    <button class="btn btn-sm btn-del" onclick="delFee(${r.id})" style="margin-left:4px">Del</button></td>
+  </tr>`).join(''):`<tr><td colspan="8" class="no-records">No records found</td></tr>`;
+}
+function openFeeModal(){editId.fee=null;q('feeModalTitle').textContent='Record Fee Payment';clearFeeForm();openModal('feeModal');}
+function clearFeeForm(){['fStudent','fAmount','fPaid','fDate'].forEach(id=>q(id).value='');q('fTerm').value='Term 1';}
+function editFee(id){
+  const f=DB.fees.find(x=>x.id===id);if(!f)return;editId.fee=id;q('feeModalTitle').textContent='Edit Fee Record';
+  q('fStudent').value=f.student;q('fTerm').value=f.term;q('fAmount').value=f.amount;q('fPaid').value=f.paid;q('fDate').value=f.date==='—'?'':f.date;
+  openModal('feeModal');
+}
+function saveFee(){
+  const student=q('fStudent').value.trim(),amount=parseInt(q('fAmount').value)||0;
+  if(!student||!amount){toast('⚠️ Student and Amount required');return;}
+  const paid=parseInt(q('fPaid').value)||0;
+  const status=paid===0?'Pending':paid>=amount?'Paid':'Partial';
+  const obj={student,term:q('fTerm').value,amount,paid,date:q('fDate').value||'—',status};
+  if(editId.fee){const i=DB.fees.findIndex(f=>f.id===editId.fee);DB.fees[i]={...DB.fees[i],...obj};toast('✅ Fee record updated');}
+  else{DB.fees.push({id:uid(),...obj});toast('✅ Payment recorded');}
+  closeModal('feeModal');renderFees();
+}
+function delFee(id){confirmDelete(()=>{DB.fees=DB.fees.filter(f=>f.id!==id);renderFees();toast('🗑️ Record deleted');});}
+
+// ════════════════════════════════════════════════
+// ATTENDANCE
+// ════════════════════════════════════════════════
+function renderAttendance(){
+  const q2=(q('attSearch').value||'').toLowerCase();
+  const rows=DB.attendance.filter(a=>[a.student,a.status].some(v=>v.toLowerCase().includes(q2)));
+  const present=DB.attendance.filter(a=>a.status==='Present').length;
+  const absent =DB.attendance.filter(a=>a.status==='Absent').length;
+  const late   =DB.attendance.filter(a=>a.status==='Late').length;
+  q('attCount').textContent=rows.length+' records';
+  q('attStats').innerHTML=`${statCard('Present',present,'✅','#22c55e','')}${statCard('Absent',absent,'❌','#ef4444','')}${statCard('Late',late,'⏰','#f59e0b','')}`;
+  q('attTable').innerHTML=rows.length?rows.map(r=>`<tr>
+    <td><span class="row-name">${r.student}</span></td><td>${r.class||'—'}</td><td>${r.date}</td><td>${badge(r.status)}</td>
+    <td><button class="btn btn-sm btn-edit" onclick="editAtt(${r.id})">Edit</button>
+    <button class="btn btn-sm btn-del" onclick="delAtt(${r.id})" style="margin-left:4px">Del</button></td>
+  </tr>`).join(''):`<tr><td colspan="5" class="no-records">No records found</td></tr>`;
+}
+function openAttModal(){editId.att=null;clearAttForm();openModal('attModal');}
+function clearAttForm(){['aStudent','aDate'].forEach(id=>q(id).value='');q('aClass').value='';q('aStatus').value='Present';}
+function editAtt(id){
+  const a=DB.attendance.find(x=>x.id===id);if(!a)return;editId.att=id;
+  q('aStudent').value=a.student;q('aClass').value=a.class;q('aDate').value=a.date;q('aStatus').value=a.status;
+  openModal('attModal');
+}
+function saveAtt(){
+  const student=q('aStudent').value.trim(),date=q('aDate').value;
+  if(!student||!date){toast('⚠️ Student and Date required');return;}
+  const obj={student,class:q('aClass').value,date,status:q('aStatus').value};
+  if(editId.att){const i=DB.attendance.findIndex(a=>a.id===editId.att);DB.attendance[i]={...DB.attendance[i],...obj};toast('✅ Record updated');}
+  else{DB.attendance.push({id:uid(),...obj});toast('✅ Attendance marked');}
+  closeModal('attModal');renderAttendance();
+}
+function delAtt(id){confirmDelete(()=>{DB.attendance=DB.attendance.filter(a=>a.id!==id);renderAttendance();toast('🗑️ Record deleted');});}
+
+// ════════════════════════════════════════════════
+// EXAMS
+// ════════════════════════════════════════════════
+function renderExams(){
+  const q2=(q('exmSearch').value||'').toLowerCase();
+  const rows=DB.exams.filter(e=>[e.student,e.subject].some(v=>v.toLowerCase().includes(q2)));
+  const avg=DB.exams.length?Math.round(DB.exams.reduce((s,e)=>s+e.score,0)/DB.exams.length):0;
+  const top=DB.exams.reduce((m,e)=>e.score>(m?.score||0)?e:m,null);
+  q('exmCount').textContent=rows.length+' records';
+  q('exmStats').innerHTML=`${statCard('Total Entries',DB.exams.length,'📝','#8b5cf6','')}${statCard('Class Average',avg+'%','📈','#3b82f6','')}${statCard('Top Student',top?top.student.split(' ')[0]:'—','🏆','#f59e0b',top?'Score: '+top.score:'')}`;
+  q('exmTable').innerHTML=rows.length?rows.map(r=>`<tr>
+    <td><span class="row-name">${r.student}</span></td><td>${r.class||'—'}</td><td>${r.subject}</td>
+    <td><span class="score-val ${gradeClass(r.grade)}">${r.score}</span></td>
+    <td><span class="score-val ${gradeClass(r.grade)}" style="font-size:15px">${r.grade}</span></td>
+    <td>${r.term}</td>
+    <td><button class="btn btn-sm btn-edit" onclick="editExm(${r.id})">Edit</button>
+    <button class="btn btn-sm btn-del" onclick="delExm(${r.id})" style="margin-left:4px">Del</button></td>
+  </tr>`).join(''):`<tr><td colspan="7" class="no-records">No records found</td></tr>`;
+}
+function openExmModal(){editId.exm=null;clearExmForm();openModal('exmModal');}
+function clearExmForm(){['eStudent','eClass','eSubject','eScore'].forEach(id=>q(id).value='');q('eTerm').value='Term 1';}
+function editExm(id){
+  const e=DB.exams.find(x=>x.id===id);if(!e)return;editId.exm=id;
+  q('eStudent').value=e.student;q('eClass').value=e.class;q('eSubject').value=e.subject;q('eScore').value=e.score;q('eTerm').value=e.term;
+  openModal('exmModal');
+}
+function saveExm(){
+  const student=q('eStudent').value.trim(),subject=q('eSubject').value,score=parseInt(q('eScore').value);
+  if(!student||!subject||isNaN(score)){toast('⚠️ All fields required');return;}
+  if(score<0||score>100){toast('⚠️ Score must be 0–100');return;}
+  const obj={student,class:q('eClass').value,subject,score,grade:getGrade(score),term:q('eTerm').value};
+  if(editId.exm){const i=DB.exams.findIndex(e=>e.id===editId.exm);DB.exams[i]={...DB.exams[i],...obj};toast('✅ Result updated');}
+  else{DB.exams.push({id:uid(),...obj});toast('✅ Result added');}
+  closeModal('exmModal');renderExams();
+}
+function delExm(id){confirmDelete(()=>{DB.exams=DB.exams.filter(e=>e.id!==id);renderExams();toast('🗑️ Result deleted');});}
+
+// ════════════════════════════════════════════════
+// NOTIFICATIONS
+// ════════════════════════════════════════════════
+function renderNotifications(){
+  const q2=(q('notifSearch').value||'').toLowerCase();
+  let rows=DB.notifications.filter(n=>[n.title,n.message,n.category].some(v=>v.toLowerCase().includes(q2)));
+  if(activeNotifFilter!=='All') rows=rows.filter(n=>n.category===activeNotifFilter);
+  const unread=DB.notifications.filter(n=>!n.read).length;
+  q('notifCount').textContent=DB.notifications.length+' notifications, '+unread+' unread';
+  q('notifStats').innerHTML=`
+    ${statCard('Total',DB.notifications.length,'🔔','#3b82f6','')}
+    ${statCard('Unread',unread,'📬','#ef4444','')}
+    ${statCard('Events',DB.notifications.filter(n=>n.category==='Event').length,'🗓️','#8b5cf6','')}
+    ${statCard('Alerts',DB.notifications.filter(n=>n.category==='Alert').length,'⚠️','#f59e0b','')}
+  `;
+  // filters
+  const cats=['All','Announcement','Event','Alert','Reminder','Holiday','Academic'];
+  q('notifFilters').innerHTML=cats.map(c=>`<span class="filter-chip ${activeNotifFilter===c?'active':''}" onclick="setNotifFilter('${c}')">${c}</span>`).join('');
+  // update badge
+  const nb=q('notifBadge');nb.textContent=unread;nb.style.display=unread?'inline':'none';
+
+  q('notifList').innerHTML=rows.length?rows.map(n=>`
+    <div class="notif-card ${n.read?'':'unread'}" style="--ncolor:${CAT_COLORS[n.category]||'#3b82f6'}">
+      <div class="notif-icon">${CAT_ICONS[n.category]||'📢'}</div>
+      <div class="notif-body">
+        <div class="notif-title">${n.title}</div>
+        <div class="notif-msg">${n.msg||n.message}</div>
+        <div class="notif-meta">
+          <span>📅 ${n.date}</span>
+          <span><span class="badge badge-${n.priority==='Urgent'?'red':n.priority==='High'?'amber':'slate'}">${n.priority}</span></span>
+          <span>👥 ${n.audience}</span>
+          <span><span class="badge badge-blue">${n.category}</span></span>
+        </div>
+        <div style="margin-top:8px;display:flex;gap:6px;">
+          ${!n.read?`<button class="btn btn-sm btn-view" onclick="markRead(${n.id})">✓ Mark Read</button>`:''}
+          <button class="btn btn-sm btn-edit" onclick="editNotif(${n.id})">Edit</button>
+          <button class="btn btn-sm btn-del" onclick="delNotif(${n.id})">Del</button>
+        </div>
+      </div>
+      ${!n.read?'<div class="notif-unread-dot"></div>':''}
+    </div>`).join(''):`<div class="no-records" style="padding:40px;text-align:center;color:var(--muted);">No notifications found</div>`;
+}
+function setNotifFilter(f){activeNotifFilter=f;renderNotifications();}
+function markRead(id){const n=DB.notifications.find(x=>x.id===id);if(n)n.read=true;renderNotifications();toast('✓ Marked as read');}
+function markAllRead(){DB.notifications.forEach(n=>n.read=true);renderNotifications();toast('✓ All marked as read');}
+
+function openNotifModal(){editId.notif=null;q('notifModalTitle').textContent='New Announcement';clearNotifForm();openModal('notifModal');}
+function clearNotifForm(){['nTitle','nMessage','nDate'].forEach(id=>q(id).value='');q('nCategory').value='Announcement';q('nPriority').value='Normal';q('nAudience').value='All';}
+function editNotif(id){
+  const n=DB.notifications.find(x=>x.id===id);if(!n)return;editId.notif=id;
+  q('notifModalTitle').textContent='Edit Notification';
+  q('nTitle').value=n.title;q('nMessage').value=n.message;q('nCategory').value=n.category;
+  q('nPriority').value=n.priority;q('nAudience').value=n.audience;q('nDate').value=n.date;
+  openModal('notifModal');
+}
+function saveNotif(){
+  const title=q('nTitle').value.trim(),message=q('nMessage').value.trim();
+  if(!title||!message){toast('⚠️ Title and message required');return;}
+  const obj={title,message,category:q('nCategory').value,priority:q('nPriority').value,audience:q('nAudience').value,date:q('nDate').value||new Date().toISOString().split('T')[0],read:false};
+  if(editId.notif){const i=DB.notifications.findIndex(n=>n.id===editId.notif);DB.notifications[i]={...DB.notifications[i],...obj};toast('✅ Notification updated');}
+  else{DB.notifications.unshift({id:uid(),...obj});toast('✅ Announcement published');}
+  closeModal('notifModal');renderNotifications();
+}
+function delNotif(id){confirmDelete(()=>{DB.notifications=DB.notifications.filter(n=>n.id!==id);renderNotifications();toast('🗑️ Notification deleted');});}
+
+// ════════════════════════════════════════════════
+// TIMETABLE
+// ════════════════════════════════════════════════
+const TT_SLOTS=['7:00 - 8:00','8:00 - 9:00','9:00 - 10:00','BREAK','10:30 - 11:30','11:30 - 12:30','LUNCH','1:30 - 2:30','2:30 - 3:30','3:30 - 4:30'];
+const TT_DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday'];
+const TT_CLASSES=['Form 1A','Form 1B','Form 2A','Form 2B','Form 3A','Form 3B','Form 4A','Form 4B'];
+
+function renderTimetable(){
+  // Tabs
+  q('ttTabs').innerHTML=TT_CLASSES.map(c=>`<button class="tt-tab ${activeTtClass===c?'active':''}" onclick="setTtClass('${c}')">${c}</button>`).join('');
+
+  // Grid header
+  let html=`<div class="tt-header"><div style="text-align:center;font-size:10px;font-weight:700;color:#94a3b8;padding:12px 8px;">TIME</div>`;
+  TT_DAYS.forEach(d=>html+=`<div>${d}</div>`);
+  html+=`</div>`;
+
+  // Rows
+  TT_SLOTS.forEach(slot=>{
+    if(slot==='BREAK'){
+      html+=`<div class="tt-row"><div class="tt-time" style="color:var(--amber);font-weight:800;">BREAK</div>`;
+      TT_DAYS.forEach(()=>html+=`<div class="tt-cell"><div class="tt-break">☕ Break — 10:00–10:30</div></div>`);
+      html+=`</div>`;return;
+    }
+    if(slot==='LUNCH'){
+      html+=`<div class="tt-row"><div class="tt-time" style="color:var(--green);font-weight:800;">LUNCH</div>`;
+      TT_DAYS.forEach(()=>html+=`<div class="tt-cell"><div class="tt-break">🍽️ Lunch — 12:30–1:30</div></div>`);
+      html+=`</div>`;return;
+    }
+    html+=`<div class="tt-row"><div class="tt-time">${slot}</div>`;
+    TT_DAYS.forEach(day=>{
+      const lesson=DB.timetable.find(l=>l.class===activeTtClass&&l.day===day&&l.slot===slot);
+      html+=`<div class="tt-cell">`;
+      if(lesson){
+        const bg=SUBJ_BG[lesson.subject]||'#f1f5f9';
+        const col=SUBJ_COLORS[lesson.subject]||'#334155';
+        html+=`<div class="tt-lesson" style="--lbg:${bg};--lcolor:${col}" onclick="delTtLesson(${lesson.id})">
+          ${lesson.subject}
+          ${lesson.teacher?`<div class="ll-sub">${lesson.teacher.split('.').pop().trim().split(' ')[0]}</div>`:''}
+        </div>`;
+      } else {
+        html+=`<div style="width:100%;height:44px;border:2px dashed #e2e8f0;border-radius:8px;cursor:pointer;opacity:.5;transition:opacity .15s;"
+          onmouseenter="this.style.opacity=1" onmouseleave="this.style.opacity=.5"
+          onclick="prefillTt('${day}','${slot}')" title="Add lesson"></div>`;
+      }
+      html+=`</div>`;
+    });
+    html+=`</div>`;
+  });
+
+  q('timetableGrid').innerHTML=html;
+}
+
+function setTtClass(c){activeTtClass=c;renderTimetable();}
+function prefillTt(day,slot){
+  q('ttClass').value=activeTtClass;q('ttDay').value=day;q('ttSlot').value=slot;
+  q('ttModalTitle').textContent=`Add Lesson — ${day} ${slot}`;
+  openModal('ttModal');
+}
+function openTtModal(){q('ttClass').value=activeTtClass;q('ttModalTitle').textContent='Add Lesson';openModal('ttModal');}
+function saveTtLesson(){
+  const cls=q('ttClass').value,day=q('ttDay').value,slot=q('ttSlot').value,subject=q('ttSubject').value;
+  if(!cls||!day||!slot||!subject){toast('⚠️ Class, Day, Slot and Subject required');return;}
+  const exists=DB.timetable.find(l=>l.class===cls&&l.day===day&&l.slot===slot);
+  if(exists){toast('⚠️ A lesson already exists for that slot');return;}
+  DB.timetable.push({id:uid(),class:cls,day,slot,subject,teacher:q('ttTeacher').value});
+  toast('✅ Lesson added');closeModal('ttModal');
+  activeTtClass=cls;renderTimetable();
+}
+function delTtLesson(id){confirmDelete(()=>{DB.timetable=DB.timetable.filter(l=>l.id!==id);renderTimetable();toast('🗑️ Lesson removed');});}
+function printTimetable(){window.print();}
+
+// ════════════════════════════════════════════════
+// LIBRARY
+// ════════════════════════════════════════════════
+function setLibView(v){
+  libView=v;
+  q('gridViewBtn').classList.toggle('active',v==='grid');
+  q('listViewBtn').classList.toggle('active',v==='list');
+  renderLibrary();
+}
+
+function renderLibrary(){
+  const q2=(q('libSearch').value||'').toLowerCase();
+  const cat=q('libCatFilter').value;
+  const books=DB.books.filter(b=>{
+    const matchQ=[b.title,b.author,b.category].some(v=>v.toLowerCase().includes(q2));
+    const matchC=!cat||b.category===cat;
+    return matchQ&&matchC;
+  });
+  const totalCopies=DB.books.reduce((s,b)=>s+b.copies,0);
+  const available=DB.books.reduce((s,b)=>s+b.available,0);
+  const borrowed=totalCopies-available;
+  const overdue=DB.borrows.filter(b=>b.status==='Overdue').length;
+  q('libCount').textContent=books.length+' books';
+  q('libStats').innerHTML=`
+    ${statCard('Total Books',DB.books.length,'📚','#14b8a6',totalCopies+' copies')}
+    ${statCard('Available',available,'✅','#22c55e','')}
+    ${statCard('Borrowed',borrowed,'📤','#f59e0b','')}
+    ${statCard('Overdue',overdue,'⚠️','#ef4444','Need return')}
+  `;
+
+  const BOOK_EMOJIS={Fiction:'📖',Science:'🔬',Mathematics:'📐',History:'🗺️','Non-Fiction':'📰',Reference:'📕'};
+  const BOOK_BG={Fiction:'#ede9fe',Science:'#dcfce7',Mathematics:'#dbeafe',History:'#fef3c7','Non-Fiction':'#f1f5f9',Reference:'#fee2e2'};
+
+  if(libView==='grid'){
+    q('libContent').innerHTML=`<div class="book-grid">${books.map(b=>`
+      <div class="book-card">
+        <div class="book-cover" style="background:${BOOK_BG[b.category]||'#f1f5f9'}">${BOOK_EMOJIS[b.category]||'📚'}</div>
+        <div class="book-title">${b.title}</div>
+        <div class="book-author">${b.author}</div>
+        <div class="book-footer">
+          <span class="book-copies">${b.available}/${b.copies} available</span>
+          <span class="badge ${b.available>0?'badge-green':'badge-red'}">${b.available>0?'In Stock':'Out'}</span>
+        </div>
+        <div style="margin-top:8px;display:flex;gap:4px;">
+          <button class="btn btn-sm btn-edit" onclick="editBook(${b.id})">Edit</button>
+          <button class="btn btn-sm btn-del" onclick="delBook(${b.id})">Del</button>
+        </div>
+      </div>`).join('')}</div>`;
+  } else {
+    q('libContent').innerHTML=`<div class="table-wrap"><table><thead><tr>
+      <th>Title</th><th>Author</th><th>Category</th><th>ISBN</th><th>Shelf</th><th>Available</th><th>Total</th><th>Actions</th>
+    </tr></thead><tbody>${books.length?books.map(b=>`<tr>
+      <td><span class="row-name">${b.title}</span></td>
+      <td>${b.author}</td><td><span class="badge badge-blue">${b.category}</span></td>
+      <td><span class="adm-tag">${b.isbn||'—'}</span></td><td>${b.shelf||'—'}</td>
+      <td><span class="${b.available>0?'balance-ok':'balance-neg'}">${b.available}</span></td><td>${b.copies}</td>
+      <td><button class="btn btn-sm btn-edit" onclick="editBook(${b.id})">Edit</button>
+      <button class="btn btn-sm btn-del" onclick="delBook(${b.id})" style="margin-left:4px">Del</button></td>
+    </tr>`).join(''):`<tr><td colspan="8" class="no-records">No books found</td></tr>`}</tbody></table></div>`;
+  }
+
+  // Borrow table
+  renderBorrows();
+}
+
+function renderBorrows(){
+  const rows=DB.borrows;
+  q('borrowCount').textContent=rows.length+' records';
+  q('borrowTable').innerHTML=rows.length?rows.map(r=>`<tr>
+    <td><span class="row-name">${r.book}</span></td>
+    <td>${r.student}</td><td>${r.issued}</td><td>${r.due}</td>
+    <td>${r.returned||'—'}</td><td>${badge(r.status)}</td>
+    <td>
+      ${r.status!=='Returned'?`<button class="btn btn-sm btn-view" onclick="returnBook(${r.id})">↩ Return</button>`:''}
+      <button class="btn btn-sm btn-del" onclick="delBorrow(${r.id})" style="margin-left:4px">Del</button>
+    </td>
+  </tr>`).join(''):`<tr><td colspan="7" class="no-records">No borrow records</td></tr>`;
+}
+
+function openLibModal(){editId.lib=null;q('libModalTitle').textContent='Add Book';clearLibForm();openModal('libModal');}
+function clearLibForm(){['lTitle','lAuthor','lIsbn','lCopies','lShelf','lDesc'].forEach(id=>q(id).value='');q('lCategory').value='Fiction';}
+function editBook(id){
+  const b=DB.books.find(x=>x.id===id);if(!b)return;editId.lib=id;q('libModalTitle').textContent='Edit Book';
+  q('lTitle').value=b.title;q('lAuthor').value=b.author;q('lIsbn').value=b.isbn;
+  q('lCategory').value=b.category;q('lCopies').value=b.copies;q('lShelf').value=b.shelf;q('lDesc').value=b.desc||'';
+  openModal('libModal');
+}
+function saveBook(){
+  const title=q('lTitle').value.trim(),author=q('lAuthor').value.trim();
+  if(!title||!author){toast('⚠️ Title and Author required');return;}
+  const copies=parseInt(q('lCopies').value)||1;
+  const obj={title,author,isbn:q('lIsbn').value,category:q('lCategory').value,copies,available:copies,shelf:q('lShelf').value,desc:q('lDesc').value};
+  if(editId.lib){
+    const i=DB.books.findIndex(b=>b.id===editId.lib);
+    DB.books[i]={...DB.books[i],...obj,available:DB.books[i].available+(copies-DB.books[i].copies)};
+    toast('✅ Book updated');
+  } else {DB.books.push({id:uid(),...obj});toast('✅ Book added');}
+  closeModal('libModal');renderLibrary();
+}
+function delBook(id){confirmDelete(()=>{DB.books=DB.books.filter(b=>b.id!==id);renderLibrary();toast('🗑️ Book deleted');});}
+
+function openBorrowModal(){
+  editId.borrow=null;q('borrowModalTitle').textContent='Issue Book';
+  // populate book select
+  const sel=q('bBook');sel.innerHTML='<option value="">Select book</option>';
+  DB.books.filter(b=>b.available>0).forEach(b=>sel.innerHTML+=`<option>${b.title}</option>`);
+  ['bStudent','bIssued','bDue'].forEach(id=>q(id).value='');
+  openModal('borrowModal');
+}
+function saveBorrow(){
+  const book=q('bBook').value,student=q('bStudent').value.trim(),issued=q('bIssued').value,due=q('bDue').value;
+  if(!book||!student||!issued||!due){toast('⚠️ All fields required');return;}
+  const b=DB.books.find(x=>x.title===book);
+  if(b&&b.available>0) b.available--;
+  DB.borrows.push({id:uid(),book,student,issued,due,returned:'',status:'Active'});
+  toast('✅ Book issued');closeModal('borrowModal');renderLibrary();
+}
+function returnBook(id){
+  const r=DB.borrows.find(x=>x.id===id);if(!r)return;
+  r.returned=new Date().toISOString().split('T')[0];r.status='Returned';
+  const b=DB.books.find(x=>x.title===r.book);if(b)b.available++;
+  renderLibrary();toast('✅ Book returned');
+}
+function delBorrow(id){confirmDelete(()=>{DB.borrows=DB.borrows.filter(b=>b.id!==id);renderBorrows();toast('🗑️ Record deleted');});}
+
+// ════════════════════════════════════════════════
+// REPORTS & ANALYTICS
+// ════════════════════════════════════════════════
+function renderReports(){
+  const {exams,attendance,fees,students,teachers,books}=DB;
+  const totalFees=fees.reduce((s,f)=>s+f.amount,0);
+  const collectedFees=fees.reduce((s,f)=>s+f.paid,0);
+  const pct=totalFees?Math.round(collectedFees/totalFees*100):0;
+  const present=attendance.filter(a=>a.status==='Present').length;
+  const attRate=attendance.length?Math.round(present/attendance.length*100):0;
+  const avg=exams.length?Math.round(exams.reduce((s,e)=>s+e.score,0)/exams.length):0;
+  const passRate=exams.length?Math.round(exams.filter(e=>e.score>=50).length/exams.length*100):0;
+
+  q('reportKPIs').innerHTML=`
+    <div class="kpi-card" style="--kcolor:#3b82f6"><div class="kpi-value">${students.length+515}</div><div class="kpi-label">Total Students</div><div class="kpi-change kpi-up">↑ +5 this term</div></div>
+    <div class="kpi-card" style="--kcolor:#8b5cf6"><div class="kpi-value">${teachers.length+28}</div><div class="kpi-label">Teaching Staff</div><div class="kpi-change kpi-up">↑ +2 this year</div></div>
+    <div class="kpi-card" style="--kcolor:#22c55e"><div class="kpi-value">${pct}%</div><div class="kpi-label">Fees Collection Rate</div><div class="kpi-change ${pct>=80?'kpi-up':'kpi-down'}">${pct>=80?'↑ On track':'↓ Below target'}</div></div>
+    <div class="kpi-card" style="--kcolor:#f59e0b"><div class="kpi-value">${attRate}%</div><div class="kpi-label">Attendance Rate</div><div class="kpi-change ${attRate>=85?'kpi-up':'kpi-down'}">${attRate>=85?'↑ Good':'↓ Needs improvement'}</div></div>
+    <div class="kpi-card" style="--kcolor:#14b8a6"><div class="kpi-value">${avg}%</div><div class="kpi-label">Average Score</div><div class="kpi-change kpi-up">↑ +3 vs last term</div></div>
+    <div class="kpi-card" style="--kcolor:#ec4899"><div class="kpi-value">${passRate}%</div><div class="kpi-label">Pass Rate</div><div class="kpi-change ${passRate>=70?'kpi-up':'kpi-down'}">${passRate>=70?'↑ Strong':'↓ Needs focus'}</div></div>
+  `;
+
+  setTimeout(()=>{
+    // Grade distribution
+    const gradeCounts={A:0,B:0,C:0,D:0,E:0};
+    exams.forEach(e=>gradeCounts[e.grade]=(gradeCounts[e.grade]||0)+1);
+    if(charts.rGrade)charts.rGrade.destroy();
+    charts.rGrade=new Chart(q('rGradeChart'),{type:'bar',data:{labels:Object.keys(gradeCounts),datasets:[{data:Object.values(gradeCounts),backgroundColor:['#22c55e','#3b82f6','#f59e0b','#ef4444','#8b5cf6'],borderRadius:6}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{font:{size:11}}}}}});
+
+    // Subject averages
+    const subjects=[...new Set(exams.map(e=>e.subject))];
+    const avgs=subjects.map(s=>{const es=exams.filter(e=>e.subject===s);return Math.round(es.reduce((a,e)=>a+e.score,0)/es.length);});
+    if(charts.rSubj)charts.rSubj.destroy();
+    charts.rSubj=new Chart(q('rSubjChart'),{type:'radar',data:{labels:subjects,datasets:[{label:'Average',data:avgs,borderColor:'#3b82f6',backgroundColor:'rgba(59,130,246,.15)',borderWidth:2,pointBackgroundColor:'#3b82f6'}]},options:{responsive:true,scales:{r:{beginAtZero:true,max:100,ticks:{font:{size:10}},pointLabels:{font:{size:10}}}},plugins:{legend:{display:false}}}});
+
+    // Monthly attendance
+    if(charts.rAtt)charts.rAtt.destroy();
+    charts.rAtt=new Chart(q('rAttChart'),{type:'line',data:{labels:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov'],datasets:[{label:'Attendance %',data:[89,91,87,93,95,92,88,90,94,91,89],borderColor:'#22c55e',backgroundColor:'rgba(34,197,94,.1)',borderWidth:2,fill:true,tension:.4,pointRadius:4}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{min:70,max:100,ticks:{font:{size:11},callback:v=>v+'%'}},x:{ticks:{font:{size:11}}}}}});
+
+    // Fee collection
+    if(charts.rFee)charts.rFee.destroy();
+    charts.rFee=new Chart(q('rFeeChart'),{type:'bar',data:{labels:["T1 '22","T2 '22","T3 '22","T1 '23","T2 '23","T3 '23","T1 '24"],datasets:[{label:'Collected',data:[280000,310000,260000,320000,370000,290000,350000],backgroundColor:'#3b82f6',borderRadius:4},{label:'Target',data:[380000,380000,380000,400000,400000,400000,420000],backgroundColor:'#e2e8f0',borderRadius:4}]},options:{responsive:true,plugins:{legend:{display:true,labels:{font:{size:11}}}},scales:{y:{ticks:{font:{size:11},callback:v=>v/1000+'K'}},x:{ticks:{font:{size:10}}}}}});
+  },50);
+
+  // Top students
+  const studentScores={};
+  exams.forEach(e=>{
+    if(!studentScores[e.student])studentScores[e.student]={total:0,count:0,class:e.class};
+    studentScores[e.student].total+=e.score;studentScores[e.student].count++;
+  });
+  const sorted=Object.entries(studentScores).map(([name,v])=>({name,avg:Math.round(v.total/v.count),class:v.class})).sort((a,b)=>b.avg-a.avg);
+  q('topStudentsList').innerHTML=sorted.map((s,i)=>`
+    <div class="top-stu-row">
+      <div class="rank-badge ${i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':'rank-other'}">${i+1}</div>
+      <div style="flex:1">
+        <div style="font-weight:700;font-size:13px;">${s.name}</div>
+        <div style="font-size:11px;color:var(--slate);">${s.class}</div>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${s.avg}%;background:${s.avg>=80?'#22c55e':s.avg>=65?'#3b82f6':'#f59e0b'}"></div></div>
+      <div style="font-weight:800;font-size:14px;color:var(--navy);min-width:48px;text-align:right;">${s.avg}%</div>
+    </div>`).join('');
+
+  // Subject performance table
+  const subjectStats={};
+  exams.forEach(e=>{
+    if(!subjectStats[e.subject])subjectStats[e.subject]={scores:[],subject:e.subject};
+    subjectStats[e.subject].scores.push(e.score);
+  });
+  q('subjectPerfTable').innerHTML=Object.values(subjectStats).map(s=>{
+    const scores=s.scores;const avg2=Math.round(scores.reduce((a,b)=>a+b,0)/scores.length);
+    const hi=Math.max(...scores);const lo=Math.min(...scores);
+    const pass=Math.round(scores.filter(x=>x>=50).length/scores.length*100);
+    const grade=getGrade(avg2);
+    return`<tr>
+      <td><span class="row-name">${s.subject}</span></td>
+      <td>${scores.length}</td>
+      <td><span class="score-val ${gradeClass(grade)}">${avg2}%</span></td>
+      <td style="color:var(--green);font-weight:700;">${hi}</td>
+      <td style="color:var(--red);font-weight:700;">${lo}</td>
+      <td>${pass}%</td>
+      <td><span class="score-val ${gradeClass(grade)}">${grade}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+// close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(el=>{
+  el.addEventListener('click',e=>{if(e.target===el)el.classList.remove('show');});
+});
+</script>
+</body>
+</html>
+
